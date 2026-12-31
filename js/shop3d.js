@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildExterior } from "./exterior3d.js?v=5";
+import { buildCharacter3D } from "./characters3d.js?v=2";
 
 const CFG = window.SHOP_CONFIG;
 const PRODUCTS = window.PRODUCTS;
@@ -1338,11 +1339,54 @@ if (exterior.busGroup) {
   });
 }
 
+/* -------------------- Playable 3D Kid Avatar -------------------- */
+let playerAvatar = null;
+let playerHitEntryIndex = -1;
+let playerPos = new THREE.Vector3(-2.25, 0.0, 0.95);
+
 /* -------------------- Raycasting & Hover / Click -------------------- */
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
-const hitMeshes = interactiveItems.map((it) => it.hitMesh);
+let hitMeshes = interactiveItems.map((it) => it.hitMesh);
 const tooltip = document.getElementById("hover-tooltip");
+
+function spawnPlayerAvatar(user) {
+  if (playerAvatar) {
+    scene.remove(playerAvatar.root);
+    playerAvatar = null;
+  }
+  if (playerHitEntryIndex >= 0) {
+    interactiveItems[playerHitEntryIndex] = { ...interactiveItems[playerHitEntryIndex], hitMesh: null, isDisabled: true };
+    hitMeshes = interactiveItems.filter((it) => it.hitMesh).map((it) => it.hitMesh);
+    playerHitEntryIndex = -1;
+  }
+  if (!user) return;
+
+  playerAvatar = buildCharacter3D(user.characterId, user.nickname);
+  playerAvatar.root.position.copy(playerPos);
+  playerAvatar.root.rotation.y = 0.25;
+  scene.add(playerAvatar.root);
+
+  playerHitEntryIndex = interactiveItems.length;
+  playerAvatar.hitMesh.userData = { itemRefIndex: playerHitEntryIndex };
+  interactiveItems.push({
+    group: playerAvatar.root,
+    hitMesh: playerAvatar.hitMesh,
+    productId: null,
+    isMascot: false,
+    isPlayer: true,
+    baseScale: playerAvatar.root.scale.clone(),
+    squishTime: -1,
+    hoverRing: null,
+    label: `${user.nickname} (${playerAvatar.character.name}) — Bấm để nhảy!`,
+    priceText: ""
+  });
+  hitMeshes = interactiveItems.filter((it) => it.hitMesh).map((it) => it.hitMesh);
+
+  playerAvatar.triggerHop();
+  showBubble(`Xin chào ${user.nickname}! Cùng ${playerAvatar.character.name} dạo quán Buri Buri nhé~`);
+  playSquishPop(1.18);
+}
 
 let pointerDownAt = { x: 0, y: 0 };
 let hoveredEntry = null;
@@ -1368,7 +1412,7 @@ renderer.domElement.addEventListener("pointermove", (e) => {
     renderer.domElement.style.cursor = "pointer";
     tooltip.style.left = e.clientX + "px";
     tooltip.style.top = e.clientY + "px";
-    tooltip.innerHTML = (entry.isMascot || entry.isBus)
+    tooltip.innerHTML = (entry.isMascot || entry.isBus || entry.isPlayer)
       ? escapeHTML(entry.label)
       : `${escapeHTML(entry.label)}<span class="tt-price">${escapeHTML(entry.priceText)}</span>`;
     tooltip.classList.add("is-visible");
@@ -1394,6 +1438,12 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   if (!hits.length) return;
 
   const entry = interactiveItems[hits[0].object.userData.itemRefIndex];
+  if (entry.isPlayer && playerAvatar) {
+    playSquishPop(1.24);
+    playerAvatar.triggerHop();
+    showBubble(playerAvatar.character.quote);
+    return;
+  }
   if (entry.isBus) {
     playBusHorn();
     exterior.triggerBusHop();
@@ -1672,9 +1722,11 @@ function openCheckout() {
       const p = findProduct(c.id);
       return `${c.qty}x ${p ? p.name : c.id} (${c.scent}) - ${formatVND((p ? p.price : 0) * c.qty)}`;
     });
+    const activeUser = window.BuriAuth && window.BuriAuth.getActiveUser ? window.BuriAuth.getActiveUser() : null;
     const summary = [
       `ĐƠN HÀNG ${id} - ${CFG.shopName} (Từ tiệm 3D)`,
       `Khách: ${fd.get("name")} (${fd.get("phone")})`,
+      activeUser ? `Email: ${activeUser.email} (${activeUser.nickname})` : null,
       `Địa chỉ: ${fd.get("address")}`,
       fd.get("note") ? `Ghi chú: ${fd.get("note")}` : null,
       "---",
@@ -1851,7 +1903,8 @@ function animate() {
     if (t >= 1) camAnim = null;
   }
 
-  // Optional WASD walk movement inside boutique bounds
+  // Optional WASD walk movement (drives the 3D kid avatar when logged in!)
+  let isPlayerMoving = false;
   if (store.walkMode && pressedKeys.size > 0) {
     camAnim = null;
     camera.getWorldDirection(forwardVec);
@@ -1864,14 +1917,36 @@ function animate() {
     if (pressedKeys.has("d") || pressedKeys.has("arrowright")) moveVec.add(rightVec);
     if (pressedKeys.has("a") || pressedKeys.has("arrowleft")) moveVec.sub(rightVec);
     if (moveVec.lengthSq() > 0) {
-      moveVec.normalize().multiplyScalar(3.4 * dt);
-      camera.position.add(moveVec);
-      controls.target.add(moveVec);
-      // Allow strolling inside the boutique AND out onto the sunny sidewalk & street
-      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -10.5, 10.5);
-      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -1.6, 11.8);
-      camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.35, 5.2);
+      isPlayerMoving = true;
+      moveVec.normalize();
+      const step = moveVec.clone().multiplyScalar(3.4 * dt);
+      if (playerAvatar) {
+        const nextX = THREE.MathUtils.clamp(playerPos.x + step.x, -10.5, 10.5);
+        const nextZ = THREE.MathUtils.clamp(playerPos.z + step.z, -1.6, 10.2);
+        const dx = nextX - playerPos.x;
+        const dz = nextZ - playerPos.z;
+        playerPos.x = nextX;
+        playerPos.z = nextZ;
+        // Ground height smoothly steps down from café porch -> concrete ramp -> road
+        playerPos.y = nextZ < 6.2 ? 0.0 : (nextZ > 8.6 ? -0.26 : THREE.MathUtils.lerp(0.0, -0.26, (nextZ - 6.2) / 2.4));
+        playerAvatar.root.position.copy(playerPos);
+        playerAvatar.root.rotation.y = Math.atan2(moveVec.x, moveVec.z);
+        camera.position.x += dx;
+        camera.position.z += dz;
+        controls.target.x += dx;
+        controls.target.z += dz;
+      } else {
+        camera.position.add(step);
+        controls.target.add(step);
+        camera.position.x = THREE.MathUtils.clamp(camera.position.x, -10.5, 10.5);
+        camera.position.z = THREE.MathUtils.clamp(camera.position.z, -1.6, 11.8);
+        camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.35, 5.2);
+      }
     }
+  }
+
+  if (playerAvatar) {
+    playerAvatar.update(elapsed, dt, isPlayerMoving);
   }
 
   // Update exterior drifting clouds, swaying sakura trees & falling petals
@@ -1922,10 +1997,15 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-// Init cart UI, hide loading screen, begin loop
+// Init cart UI, auth + character creator, hide loading screen, begin loop
 renderCart();
+if (window.BuriAuth) {
+  window.BuriAuth.init(spawnPlayerAvatar);
+}
 animate();
 setTimeout(() => {
   document.getElementById("loading-screen").classList.add("is-hidden");
-  showBubble("Chào mừng tới tiệm 3D Buri Buri! Chạm vào ta hoặc từng bé taba nhé~");
+  if (!window.BuriAuth || !window.BuriAuth.getActiveUser()) {
+    showBubble("Đăng ký email & chọn 1 bé trong Cu Shin / Maruko để vào quán nhé~");
+  }
 }, 420);
