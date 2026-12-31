@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buri Buri Taba — Tiệm Bán Lẻ Taba Squishy Heo Buri</title>
+  <meta
+    name="description"
+    content="Tiệm bán lẻ taba squishy silicone mềm dẻo chủ đề Heo Buri Buri (Cu Shin). Chân mèo đào thạch, heo hồng, phô mai, bánh mì bơ, capybara & hộp quà combo giao toàn quốc."
+  />
+  <meta property="og:title" content="Buri Buri Taba — Tiệm Bán Lẻ Taba Squishy" />
+  <meta property="og:description" content="Bóp là mê, xả stress chuẩn hệ Buri Buri! Giá bán lẻ từ 39K, freeship đơn từ 199K." />
+  <meta property="og:image" content="assets/img/hero_buriburi_taba.jpg" />
+  <link rel="icon" type="image/jpeg" href="assets/img/mascot_buriburi.jpg" />
+
+  <!-- Google Fonts with full Vietnamese support -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Announcement Bar -->
+  <div class="announcement">
+    Freeship đơn từ <strong>199K</strong> toàn quốc &middot; Mã giảm 10%: <strong>BURIBURI10</strong> &middot; Tặng sticker Heo Buri cho mọi đơn hàng
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Trang chủ Buri Buri Taba">
+        <span class="brand-avatar">
+          <img src="assets/img/mascot_buriburi.jpg" alt="Linh vật Heo Buri Buri" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Buri Buri Taba</span>
+          <span class="brand-sub">Tiệm squishy Heo Buri</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#san-pham">Sản phẩm</a>
+        <a href="#cau-chuyen">Góc Buri</a>
+        <a href="#danh-gia">Đánh giá</a>
+        <a href="#hoi-dap">Hỏi đáp</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          id="sound-toggle"
+          type="button"
+          class="icon-btn"
+          aria-pressed="false"
+          title="Bật/tắt tiếng bóp squishy vui nhộn"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span class="btn-label-desktop" id="sound-label">Âm: Tắt</span>
+        </button>
+
+        <button id="orders-btn" type="button" class="icon-btn" title="Xem đơn đã đặt trên máy này">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          <span class="btn-label-desktop">Đơn hàng</span>
+        </button>
+
+        <button id="cart-open-btn" type="button" class="icon-btn cart-btn" aria-label="Mở giỏ hàng">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="btn-label-desktop">Giỏ hàng</span>
+          <span id="cart-count" class="cart-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-eyebrow">Tiệm bán lẻ Taba Squishy &middot; Chủ đề Heo Buri Buri</p>
+          <h1 class="hero-title">Bóp là mê, xả stress chuẩn hệ Buri Buri!</h1>
+          <p class="hero-desc">
+            Taba squishy silicone mềm dẻo, độ nảy êm tay, đóng sẵn túi zip chống bụi kèm sticker heo hiệp sĩ siêu cưng. Giá bán lẻ chỉ từ 39K.
+          </p>
+
+          <div class="hero-cta">
+            <a href="#san-pham" class="btn btn-primary">Chọn taba ngay</a>
+            <button id="hero-combo-btn" type="button" class="btn btn-secondary">
+              Xem hộp quà 189K
+            </button>
+          </div>
+
+          <div class="hero-facts">
+            <span class="hero-fact">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Silicone mềm an toàn
+            </span>
+            <span class="hero-fact">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Giao COD 2–4 ngày
+            </span>
+            <span class="hero-fact">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Đổi trả lỗi 7 ngày
+            </span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div id="hero-pig-stage" class="hero-stage" role="button" tabindex="0" aria-label="Bấm vào chú heo Buri Buri để bóp thử">
+            <img src="assets/img/hero_buriburi_taba.jpg" alt="Minh họa chú heo Buri Buri cầm taba chân mèo đào giữa các mẫu taba squishy" />
+          </div>
+          <p id="hero-bubble" class="speech-bubble">
+            Ta là hiệp sĩ Buri Buri! Bóp thử một bé đi~
+          </p>
+          <span class="speech-hint">Chạm vào chú heo để nghe Buri Buri nói chuyện</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Catalog Section -->
+    <section id="san-pham" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Kệ hàng hôm nay</p>
+            <h2 class="section-title">Chọn bé taba hợp gu của bạn</h2>
+          </div>
+          <p class="section-sub">
+            Tất cả mẫu đều có sẵn tại tiệm, đóng túi zip riêng sạch sẽ trước khi gói hàng.
+          </p>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div id="filter-pills" class="filter-pills" role="tablist" aria-label="Lọc theo danh mục"></div>
+
+          <div class="toolbar-right">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label for="search-input" class="sr-only">Tìm kiếm sản phẩm taba</label>
+              <input
+                id="search-input"
+                type="search"
+                class="search-input"
+                placeholder="Tìm heo, chân mèo, phô mai..."
+              />
+            </div>
+
+            <label for="sort-select" class="sr-only">Sắp xếp sản phẩm</label>
+            <select id="sort-select" class="sort-select">
+              <option value="featured">Sắp xếp: Nổi bật</option>
+              <option value="price-asc">Giá: Thấp → Cao</option>
+              <option value="price-desc">Giá: Cao → Thấp</option>
+              <option value="softness">Độ mềm: Cao nhất</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="product-grid" class="product-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Buri Buri Corner -->
+    <section id="cau-chuyen" class="section section-warm">
+      <div class="container mascot-corner">
+        <div id="mascot-squish-box" class="mascot-box" role="button" tabindex="0" aria-label="Bóp thử bé Heo Buri Buri">
+          <img src="assets/img/mascot_buriburi.jpg" alt="Sticker Heo Buri Buri nháy mắt cầm chân mèo hồng" />
+        </div>
+
+        <div>
+          <p class="section-eyebrow">Góc nhà Buri Buri</p>
+          <h2 class="section-title">Vì sao tụi mình mê bóp taba tới vậy?</h2>
+          <p class="section-sub" style="margin-top: 10px; max-width: 600px;">
+            Cũng như chú heo hiệp sĩ Buri Buri luôn vui nhộn và biết cách tự thưởng, tụi mình tạo tiệm nhỏ này để mang đến những bé taba mềm êm, màu sắc ngọt ngào giúp bạn giải tỏa căng thẳng mỗi ngày.
+          </p>
+
+          <div class="perks-list">
+            <div class="perk-item">
+              <div class="perk-num">01</div>
+              <h3>Túi zip chống bụi</h3>
+              <p>Mỗi bé được đóng túi zip dày riêng để giữ bề mặt nhung luôn sạch và êm.</p>
+            </div>
+            <div class="perk-item">
+              <div class="perk-num">02</div>
+              <h3>Quà nhỏ kèm đơn</h3>
+              <p>Đơn nào cũng tặng sticker Heo Buri Buri, đơn từ 199K được miễn phí ship.</p>
+            </div>
+            <div class="perk-item">
+              <div class="perk-num">03</div>
+              <h3>Đồng kiểm an tâm</h3>
+              <p>Kiểm tra đúng mẫu, đúng số lượng rồi mới thanh toán khi nhận hàng.</p>
+            </div>
+          </div>
+
+          <div class="squish-action">
+            <button id="squish-demo-btn" type="button" class="btn btn-yellow">
+              Bóp thử cảm giác Buri!
+            </button>
+            <span class="squish-counter">
+              Bạn đã bóp <strong id="squish-count">0</strong> lần hôm nay
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section id="danh-gia" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Phản hồi khách hàng</p>
+            <h2 class="section-title">Hội mê taba nói gì về tiệm?</h2>
+          </div>
+        </div>
+        <div id="reviews-grid" class="reviews-grid"></div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="hoi-dap" class="section section-warm">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Giải đáp nhanh</p>
+            <h2 class="section-title">Câu hỏi thường gặp</h2>
+          </div>
+        </div>
+        <div class="faq-layout">
+          <div id="faq-list" class="faq-list"></div>
+          <aside class="faq-card">
+            <img src="assets/img/mascot_buriburi.jpg" alt="Heo Buri Buri hỗ trợ khách hàng" />
+            <h3>Cần tư vấn chọn mẫu?</h3>
+            <p>Nhắn trực tiếp cho tiệm qua Zalo để xem ảnh thật, clip bóp taba &amp; nhờ viết thiệp quà tặng miễn phí nhé!</p>
+            <a id="faq-zalo-btn" href="#san-pham" class="btn btn-yellow btn-sm btn-full">Xem lại kệ hàng</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="assets/img/mascot_buriburi.jpg" alt="Buri Buri Taba" />
+            <span>Buri Buri Taba</span>
+          </div>
+          <p class="footer-desc">
+            Tiệm bán lẻ taba squishy silicone lấy cảm hứng từ chú heo hiệp sĩ Buri Buri vui nhộn. Chuyên sỉ & lẻ quà tặng dễ thương, giao hàng toàn quốc.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Khám phá nhanh</h4>
+          <ul>
+            <li><a href="#san-pham">Tất cả sản phẩm</a></li>
+            <li><a href="#cau-chuyen">Góc Heo Buri</a></li>
+            <li><a href="#danh-gia">Đánh giá khách hàng</a></li>
+            <li><a href="#hoi-dap">Hướng dẫn bảo quản</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Liên hệ đặt hàng</h4>
+          <ul id="footer-contact"></ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Buri Buri Taba. Lưu ý: Trang web bán lẻ lấy cảm hứng vui nhộn từ chủ đề hoạt hình.</span>
+        <span>Hỗ trợ chỉnh sửa nhanh trong file <code>js/products.js</code></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Backdrop -->
+  <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+  <!-- Slide-Over Cart Drawer -->
+  <aside id="cart-drawer" class="cart-drawer" aria-label="Giỏ hàng của bạn" aria-hidden="true">
+    <div class="drawer-header">
+      <h2>Giỏ hàng Buri (<span id="drawer-count">0</span>)</h2>
+      <button id="cart-close-btn" type="button" class="close-btn" aria-label="Đóng giỏ hàng">&times;</button>
+    </div>
+
+    <div id="freeship-bar" class="freeship-bar">
+      <span id="freeship-text">Mua thêm 199.000đ để được Freeship toàn quốc!</span>
+      <div class="progress-track">
+        <div id="freeship-fill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="cart-items" class="drawer-body"></div>
+
+    <div class="drawer-footer">
+      <div class="promo-row">
+        <label for="promo-input" class="sr-only">Mã giảm giá</label>
+        <input id="promo-input" type="text" placeholder="Mã giảm: BURIBURI10" />
+        <button id="promo-apply-btn" type="button" class="btn btn-secondary btn-sm">Áp dụng</button>
+      </div>
+      <div id="promo-msg" class="promo-msg" aria-live="polite"></div>
+
+      <div class="summary-lines">
+        <div class="summary-line">
+          <span>Tạm tính</span>
+          <span id="cart-subtotal">0đ</span>
+        </div>
+        <div id="cart-discount-row" class="summary-line discount" style="display: none;">
+          <span>Giảm giá</span>
+          <span id="cart-discount">-0đ</span>
+        </div>
+        <div class="summary-line">
+          <span>Phí vận chuyển</span>
+          <span id="cart-shipping">0đ</span>
+        </div>
+        <div class="summary-line total">
+          <span>Tổng cộng</span>
+          <span id="cart-total">0đ</span>
+        </div>
+      </div>
+
+      <button id="checkout-open-btn" type="button" class="btn btn-primary btn-full">
+        Tiến hành đặt hàng
+      </button>
+    </div>
+  </aside>
+
+  <!-- Product Detail Modal -->
+  <div id="detail-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-hidden="true">
+    <div class="modal-card">
+      <button id="detail-close-btn" type="button" class="close-btn modal-close" aria-label="Đóng chi tiết sản phẩm">&times;</button>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="checkout-heading" aria-hidden="true">
+    <div class="modal-card narrow">
+      <button id="checkout-close-btn" type="button" class="close-btn modal-close" aria-label="Đóng form đặt hàng">&times;</button>
+      <div id="checkout-body" class="modal-body-pad"></div>
+    </div>
+  </div>
+
+  <!-- Order History Modal -->
+  <div id="orders-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="orders-heading" aria-hidden="true">
+    <div class="modal-card narrow">
+      <button id="orders-close-btn" type="button" class="close-btn modal-close" aria-label="Đóng lịch sử đơn hàng">&times;</button>
+      <div class="modal-body-pad">
+        <h2 id="orders-heading" class="modal-heading">Đơn hàng gần đây</h2>
+        <p class="modal-lead">Lưu cục bộ trên trình duyệt của bạn để tiện xem lại hoặc sao chép gửi Zalo.</p>
+        <div id="orders-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
