@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { buildExterior } from "./exterior3d.js?v=2";
 
 const CFG = window.SHOP_CONFIG;
 const PRODUCTS = window.PRODUCTS;
@@ -142,15 +143,15 @@ renderer.toneMappingExposure = 1.06;
 mount.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xFFF3E2);
-scene.fog = new THREE.Fog(0xFFF3E2, 16, 32);
+scene.background = new THREE.Color(0xCDEAFF);
+scene.fog = new THREE.Fog(0xFCECD7, 26, 62);
 
 // Soft glossy room reflections (PMREM) for jelly squishies & ceramic accents
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.45;
 
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 60);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
 camera.position.set(0.3, 3.8, 9.6);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -158,9 +159,9 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.target.set(0, 1.45, -1.0);
 controls.minDistance = 2.0;
-controls.maxDistance = 14.5;
-controls.maxPolarAngle = Math.PI * 0.49;
-controls.minPolarAngle = 0.18;
+controls.maxDistance = 26.0;
+controls.maxPolarAngle = Math.PI * 0.485;
+controls.minPolarAngle = 0.14;
 controls.update();
 
 /* -------------------- Procedural Canvas Textures -------------------- */
@@ -336,15 +337,15 @@ const hemi = new THREE.HemisphereLight(0xFFFBF2, 0xF3CFAF, 0.92);
 scene.add(hemi);
 
 const sun = new THREE.DirectionalLight(0xFFF0D4, 1.55);
-sun.position.set(-7.5, 9.5, 6.2);
+sun.position.set(-10.5, 14.5, 9.2);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.near = 1;
-sun.shadow.camera.far = 28;
-sun.shadow.camera.left = -8.5;
-sun.shadow.camera.right = 8.5;
-sun.shadow.camera.top = 7.5;
-sun.shadow.camera.bottom = -6;
+sun.shadow.camera.far = 48;
+sun.shadow.camera.left = -16;
+sun.shadow.camera.right = 16;
+sun.shadow.camera.top = 15;
+sun.shadow.camera.bottom = -13;
 sun.shadow.bias = -0.0005;
 sun.shadow.radius = 3;
 scene.add(sun);
@@ -440,15 +441,7 @@ const lwWain = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.15, 9.35), matBlushW
 lwWain.position.set(-6.08, 0.58, 0.05);
 leftWall.add(lwBack, lwFront, lwBottom, lwTop, lwWain);
 
-// Sky window pane + mullions
-const skyPane = new THREE.Mesh(
-  new THREE.PlaneGeometry(3.8, 2.7),
-  new THREE.MeshBasicMaterial({ map: makeSkyTexture() })
-);
-skyPane.rotation.y = Math.PI / 2;
-skyPane.position.set(-6.2, 2.55, 0.3);
-leftWall.add(skyPane);
-
+// Open sunlit window mullions looking straight out onto the 3D sakura tree & street!
 const mullionV = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.7, 0.09), matOak);
 mullionV.position.set(-6.03, 2.55, 0.3);
 const mullionH = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 3.8), matOak);
@@ -459,6 +452,9 @@ winSill.castShadow = true;
 winSill.receiveShadow = true;
 leftWall.add(mullionV, mullionH, winSill);
 room.add(leftWall);
+
+// Mount full Japanese neighborhood exterior around the boutique
+const exterior = buildExterior(scene);
 
 // Right wall (lower cutaway slightly so camera orbits look great!)
 const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.7, 9.4), matCream);
@@ -1262,6 +1258,7 @@ scene.add(dustPoints);
 /* -------------------- Camera Tour Presets -------------------- */
 const ZONES = {
   overview: { pos: new THREE.Vector3(0.3, 3.8, 9.6), target: new THREE.Vector3(0, 1.45, -1.0) },
+  exterior: { pos: new THREE.Vector3(2.8, 5.6, 22.8), target: new THREE.Vector3(-0.35, 1.75, 0.6) },
   mascot:   { pos: new THREE.Vector3(0.0, 2.38, 0.65), target: new THREE.Vector3(0, 1.88, -3.15) },
   pets:     { pos: new THREE.Vector3(-1.35, 2.38, 2.35), target: new THREE.Vector3(-3.65, 1.52, -2.55) },
   food:     { pos: new THREE.Vector3(1.35, 2.38, 2.35), target: new THREE.Vector3(3.65, 1.52, -2.55) },
@@ -1751,12 +1748,15 @@ function animate() {
       moveVec.normalize().multiplyScalar(3.4 * dt);
       camera.position.add(moveVec);
       controls.target.add(moveVec);
-      // Clamp inside cozy boutique walls
-      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -4.9, 4.9);
-      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -1.6, 5.2);
-      camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.35, 3.6);
+      // Allow strolling inside the boutique AND out onto the sunny sidewalk & street
+      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -10.5, 10.5);
+      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -1.6, 11.8);
+      camera.position.y = THREE.MathUtils.clamp(camera.position.y, 1.35, 5.2);
     }
   }
+
+  // Update exterior drifting clouds, swaying sakura trees & falling petals
+  exterior.update(elapsed, dt);
 
   // Mascot breathing, arm wave & blinking
   waveArmPivot.rotation.z = Math.sin(elapsed * 3.1) * 0.16;
