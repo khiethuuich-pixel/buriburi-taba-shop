@@ -33,4 +33,5 @@ buriburi-taba-shop/
 ## Mở web bằng GitHub Pages
 Sau khi đẩy code lên nhánh `main`, bật **Settings → Pages → Build and deployment → Source: Deploy from a branch (`main` / `/ (root)`)**.
 
-Link website: `https://khiethuuich-pixel.github.io/buriburi-taba-shop/`
+- Cửa hàng 2D: `https://khiethuuich-pixel.github.io/buriburi-taba-shop/`
+- **Cửa hàng 3D (Three.js):** `https://khiethuuich-pixel.github.io/buriburi-taba-shop/shop3d.html`

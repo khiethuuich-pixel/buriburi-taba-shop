@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cửa Hàng 3D — Buri Buri Taba</title>
+  <meta
+    name="description"
+    content="Tham quan cửa hàng 3D Buri Buri Taba: xoay 360°, đi dạo trong tiệm, bóp thử từng bé taba squishy 3D và đặt mua trực tiếp."
+  />
+  <link rel="icon" type="image/jpeg" href="assets/img/mascot_buriburi.jpg" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/shop3d.css?v=2" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./assets/vendor/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "./assets/vendor/OrbitControls.js",
+        "three/addons/environments/RoomEnvironment.js": "./assets/vendor/RoomEnvironment.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Loading overlay -->
+  <div id="loading-screen" class="loading-screen">
+    <img src="assets/img/mascot_buriburi.jpg" alt="Heo Buri Buri đang mở cửa tiệm" class="loading-avatar" />
+    <h1 class="loading-title">Đang mở cửa tiệm 3D...</h1>
+    <p class="loading-sub">Heo Buri Buri đang xếp 11 bé taba lên kệ cho bạn!</p>
+  </div>
+
+  <!-- WebGL fallback -->
+  <div id="webgl-fallback" class="webgl-fallback">
+    <img src="assets/img/mascot_buriburi.jpg" alt="Heo Buri Buri" class="loading-avatar" style="animation:none" />
+    <h2 style="font-family:var(--font-display)">Thiết bị chưa hỗ trợ hiển thị 3D (WebGL)</h2>
+    <p style="max-width:420px;color:var(--ink-soft)">Bạn vẫn có thể mua sắm đầy đủ tất cả mẫu taba squishy ở trang cửa hàng 2D siêu mượt nhé.</p>
+    <a href="index.html" class="btn btn-primary">Quay về cửa hàng 2D</a>
+  </div>
+
+  <!-- Three.js Canvas Mount -->
+  <div id="scene-container" role="application" aria-label="Không gian cửa hàng 3D Buri Buri Taba"></div>
+
+  <!-- Top Floating HUD -->
+  <header class="hud-top">
+    <div class="hud-left">
+      <a href="index.html" class="hud-brand" title="Quay về cửa hàng 2D">
+        <img src="assets/img/mascot_buriburi.jpg" alt="Buri Buri Taba" />
+        <span class="hud-brand-text">
+          <strong>Buri Buri Taba 3D</strong>
+          <span>← Quay lại trang 2D</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="hud-right">
+      <button id="sound-btn" type="button" class="pill-btn" aria-pressed="false" title="Bật/tắt tiếng bóp squishy">
+        <span>🔊</span>
+        <span class="lbl-hide-sm" id="sound-lbl">Âm: Tắt</span>
+      </button>
+      <button id="walk-btn" type="button" class="pill-btn" aria-pressed="false" title="Đi dạo trong tiệm bằng phím WASD / mũi tên">
+        <span>🚶</span>
+        <span class="lbl-hide-sm" id="walk-lbl">Đi dạo</span>
+      </button>
+      <button id="cart-open-btn" type="button" class="pill-btn cart-pill" aria-label="Mở giỏ hàng">
+        <span>Giỏ hàng</span>
+        <span id="cart-count" class="cart-badge">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Buri Buri Interactive Bubble -->
+  <div id="buri-bubble" class="buri-bubble" aria-live="polite"></div>
+
+  <!-- Hover Tooltip -->
+  <div id="hover-tooltip" class="hover-tooltip" aria-hidden="true"></div>
+
+  <!-- Optional Mobile Walk D-Pad -->
+  <div id="walk-pad" class="walk-pad" aria-label="Nút di chuyển trong tiệm">
+    <button type="button" class="walk-key w" data-dir="f" aria-label="Đi tới">▲</button>
+    <button type="button" class="walk-key a" data-dir="l" aria-label="Sang trái">◀</button>
+    <button type="button" class="walk-key s" data-dir="b" aria-label="Lùi lại">▼</button>
+    <button type="button" class="walk-key d" data-dir="r" aria-label="Sang phải">▶</button>
+  </div>
+
+  <!-- Bottom Camera Tour Bar -->
+  <div class="hud-bottom">
+    <span class="hud-hint" id="hud-hint">Kéo để xoay 360° &middot; Cuộn để zoom &middot; Chạm vào từng bé taba để bóp &amp; mua!</span>
+    <nav class="zone-bar" aria-label="Chuyển góc nhìn khu vực">
+      <button type="button" class="zone-btn is-active" data-zone="overview">Toàn cảnh</button>
+      <button type="button" class="zone-btn" data-zone="mascot">Quầy Buri</button>
+      <button type="button" class="zone-btn" data-zone="pets">Kệ Thú cưng</button>
+      <button type="button" class="zone-btn" data-zone="food">Chân mèo &amp; Bánh</button>
+      <button type="button" class="zone-btn" data-zone="combo">Hộp Combo</button>
+    </nav>
+  </div>
+
+  <!-- Floating Product Detail Card -->
+  <aside id="product-panel" class="product-panel" aria-label="Thông tin sản phẩm đang chọn">
+    <button id="panel-close-btn" type="button" class="panel-close" aria-label="Đóng thông tin sản phẩm">&times;</button>
+    <div id="panel-body"></div>
+  </aside>
+
+  <!-- Shared Backdrop -->
+  <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+
+  <!-- Cart Drawer (shares localStorage with index.html!) -->
+  <aside id="cart-drawer" class="cart-drawer" aria-label="Giỏ hàng">
+    <div class="drawer-header">
+      <h2>Giỏ hàng Buri (<span id="drawer-count">0</span>)</h2>
+      <button id="cart-close-btn" type="button" class="close-btn" aria-label="Đóng giỏ hàng">&times;</button>
+    </div>
+    <div id="freeship-bar" class="freeship-bar">
+      <span id="freeship-text">Mua thêm 199.000đ để được Freeship!</span>
+      <div class="progress-track"><div id="freeship-fill" class="progress-fill"></div></div>
+    </div>
+    <div id="cart-items" class="drawer-body"></div>
+    <div class="drawer-footer">
+      <div class="promo-row">
+        <input id="promo-input" type="text" placeholder="Mã giảm: BURIBURI10" />
+        <button id="promo-apply-btn" type="button" class="btn btn-secondary" style="min-height:36px;font-size:13px;padding:0 12px;">Áp dụng</button>
+      </div>
+      <div id="promo-msg" class="promo-msg"></div>
+      <div class="summary-line"><span>Tạm tính</span><span id="cart-subtotal">0đ</span></div>
+      <div id="cart-discount-row" class="summary-line" style="display:none;color:#21866D;font-weight:600;"><span>Giảm giá</span><span id="cart-discount">-0đ</span></div>
+      <div class="summary-line"><span>Phí ship</span><span id="cart-shipping">0đ</span></div>
+      <div class="summary-line total"><span>Tổng cộng</span><span id="cart-total">0đ</span></div>
+      <button id="checkout-open-btn" type="button" class="btn btn-primary btn-full">Chốt đơn ngay</button>
+    </div>
+  </aside>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="modal" role="dialog" aria-modal="true" aria-label="Chốt đơn hàng">
+    <div class="modal-card">
+      <button id="checkout-close-btn" type="button" class="panel-close" aria-label="Đóng">&times;</button>
+      <div id="checkout-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <script src="js/products.js"></script>
+  <script type="module" src="js/shop3d.js?v=2"></script>
+</body>
+</html>
