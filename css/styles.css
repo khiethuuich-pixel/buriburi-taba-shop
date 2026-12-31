@@ -889,18 +889,27 @@ ul {
 .product-card.is-wide {
   grid-column: span 2;
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
+  grid-template-columns: 1.02fr 1fr;
   background: linear-gradient(135deg, #FFF9EC 0%, #FFEFF3 100%);
 }
 
 .product-card.is-wide .product-media {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: auto;
+  min-width: 0;
+  min-height: 280px;
   height: 100%;
   border-bottom: none;
   border-right: var(--border);
 }
 
+.product-card.is-wide .product-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .product-card.is-wide .product-body {
+  min-width: 0;
   padding: 24px 26px;
   justify-content: center;
 }
@@ -1114,11 +1123,50 @@ ul {
 /* ==========================================================================
    FAQ Accordion
    ========================================================================== */
+.faq-layout {
+  display: grid;
+  grid-template-columns: 1fr 310px;
+  gap: 28px;
+  align-items: start;
+}
+
 .faq-list {
-  max-width: 780px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+.faq-card {
+  padding: 22px 20px;
+  border-radius: var(--radius-lg);
+  border: var(--border);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.faq-card img {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  border: var(--border);
+  background: #FFF9EE;
+  object-fit: cover;
+}
+
+.faq-card h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.faq-card p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
 }
 
 .faq-item {
@@ -2117,6 +2165,9 @@ ul {
   }
 
   .product-card.is-wide .product-media {
+    aspect-ratio: 4 / 3;
+    height: auto;
+    min-height: 0;
     border-right: none;
     border-bottom: var(--border);
   }
