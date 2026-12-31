@@ -7,7 +7,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { buildExterior } from "./exterior3d.js?v=2";
+import { buildExterior } from "./exterior3d.js?v=5";
 
 const CFG = window.SHOP_CONFIG;
 const PRODUCTS = window.PRODUCTS;
@@ -97,6 +97,33 @@ function playSquishPop(pitch = 1) {
   }
 }
 
+function playBusHorn() {
+  if (!store.soundOn) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    [0, 0.16].forEach((offset) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now + offset);
+      osc.frequency.setValueAtTime(640, now + offset + 0.04);
+      gain.gain.setValueAtTime(0.001, now + offset);
+      gain.gain.linearRampToValueAtTime(0.11, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.13);
+    });
+  } catch {
+    // ignore
+  }
+}
+
 /* -------------------- HUD Toast & Bubble -------------------- */
 let toastTimer = null;
 function showToast(msg) {
@@ -144,14 +171,14 @@ mount.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xCDEAFF);
-scene.fog = new THREE.Fog(0xFCECD7, 26, 62);
+scene.fog = new THREE.Fog(0xE8F3E8, 34, 78);
 
 // Soft glossy room reflections (PMREM) for jelly squishies & ceramic accents
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.45;
 
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
+const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 140);
 camera.position.set(0.3, 3.8, 9.6);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -159,7 +186,7 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.target.set(0, 1.45, -1.0);
 controls.minDistance = 2.0;
-controls.maxDistance = 26.0;
+controls.maxDistance = 36.0;
 controls.maxPolarAngle = Math.PI * 0.485;
 controls.minPolarAngle = 0.14;
 controls.update();
@@ -455,6 +482,11 @@ room.add(leftWall);
 
 // Mount full Japanese neighborhood exterior around the boutique
 const exterior = buildExterior(scene);
+
+// Warm interior overhead light that glows brightly at Sunset & Night
+const shopLight = new THREE.PointLight(0xFFE7BA, 0, 18, 1.15);
+shopLight.position.set(0, 3.65, -0.6);
+scene.add(shopLight);
 
 // Right wall (lower cutaway slightly so camera orbits look great!)
 const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.7, 9.4), matCream);
@@ -1258,7 +1290,7 @@ scene.add(dustPoints);
 /* -------------------- Camera Tour Presets -------------------- */
 const ZONES = {
   overview: { pos: new THREE.Vector3(0.3, 3.8, 9.6), target: new THREE.Vector3(0, 1.45, -1.0) },
-  exterior: { pos: new THREE.Vector3(2.8, 5.6, 22.8), target: new THREE.Vector3(-0.35, 1.75, 0.6) },
+  exterior: { pos: new THREE.Vector3(1.2, 10.2, 26.8), target: new THREE.Vector3(0.2, 1.25, -1.5) },
   mascot:   { pos: new THREE.Vector3(0.0, 2.38, 0.65), target: new THREE.Vector3(0, 1.88, -3.15) },
   pets:     { pos: new THREE.Vector3(-1.35, 2.38, 2.35), target: new THREE.Vector3(-3.65, 1.52, -2.55) },
   food:     { pos: new THREE.Vector3(1.35, 2.38, 2.35), target: new THREE.Vector3(3.65, 1.52, -2.55) },
@@ -1280,6 +1312,29 @@ function glideTo(pos, target, duration = 0.9) {
 function setActiveZoneBtn(zoneKey) {
   document.querySelectorAll(".zone-btn").forEach((b) => {
     b.classList.toggle("is-active", b.dataset.zone === zoneKey);
+  });
+}
+
+/* Register animated BURI BUS 01 as clickable/hoverable! */
+if (exterior.busGroup) {
+  const busHit = new THREE.Mesh(
+    new THREE.BoxGeometry(3.8, 2.4, 1.9),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  busHit.position.set(0, 1.25, 0);
+  busHit.userData = { itemRefIndex: interactiveItems.length };
+  exterior.busGroup.add(busHit);
+  interactiveItems.push({
+    group: exterior.busGroup,
+    hitMesh: busHit,
+    productId: null,
+    isMascot: false,
+    isBus: true,
+    baseScale: exterior.busGroup.scale.clone(),
+    squishTime: -1,
+    hoverRing: null,
+    label: "Xe buýt BURI 01 (Bấm để bấm còi!)",
+    priceText: ""
   });
 }
 
@@ -1313,7 +1368,7 @@ renderer.domElement.addEventListener("pointermove", (e) => {
     renderer.domElement.style.cursor = "pointer";
     tooltip.style.left = e.clientX + "px";
     tooltip.style.top = e.clientY + "px";
-    tooltip.innerHTML = entry.isMascot
+    tooltip.innerHTML = (entry.isMascot || entry.isBus)
       ? escapeHTML(entry.label)
       : `${escapeHTML(entry.label)}<span class="tt-price">${escapeHTML(entry.priceText)}</span>`;
     tooltip.classList.add("is-visible");
@@ -1339,6 +1394,12 @@ renderer.domElement.addEventListener("pointerup", (e) => {
   if (!hits.length) return;
 
   const entry = interactiveItems[hits[0].object.userData.itemRefIndex];
+  if (entry.isBus) {
+    playBusHorn();
+    exterior.triggerBusHop();
+    showBubble("Tít tít! Xe buýt BURI 01 ghé quán café taba nè~");
+    return;
+  }
   entry.squishTime = 0;
 
   if (entry.isMascot) {
@@ -1661,6 +1722,64 @@ document.querySelectorAll(".zone-btn").forEach((btn) => {
       mascotEntry.squishTime = 0;
       showBubble("Chào mừng bạn ghé quầy Heo Buri Buri!");
     }
+  });
+});
+
+/* Day / Sunset / Night Atmosphere Controller */
+function applyTimeOfDay(mode) {
+  exterior.setMode(mode);
+  document.querySelectorAll(".time-btn").forEach((b) => {
+    b.classList.toggle("is-active", b.dataset.time === mode);
+  });
+  if (mode === "day") {
+    scene.background.setHex(0xCDEAFF);
+    scene.fog.color.setHex(0xE8F3E8);
+    hemi.color.setHex(0xFFFBF2);
+    hemi.groundColor.setHex(0x88BA66);
+    hemi.intensity = 0.92;
+    sun.color.setHex(0xFFF0D4);
+    sun.intensity = 1.55;
+    sun.position.set(-10.5, 14.5, 9.2);
+    fillLight.intensity = 0.48;
+    scene.environmentIntensity = 0.45;
+    shopLight.intensity = 0;
+    bulbMats.forEach((m) => { m.emissiveIntensity = 1.0; });
+    renderer.toneMappingExposure = 1.06;
+  } else if (mode === "sunset") {
+    scene.background.setHex(0xF5B591);
+    scene.fog.color.setHex(0xF2BA9A);
+    hemi.color.setHex(0xFFCBB0);
+    hemi.groundColor.setHex(0x765C6E);
+    hemi.intensity = 0.72;
+    sun.color.setHex(0xFFA770);
+    sun.intensity = 1.2;
+    sun.position.set(-15, 7.2, 6);
+    fillLight.intensity = 0.36;
+    scene.environmentIntensity = 0.32;
+    shopLight.intensity = 6.5;
+    bulbMats.forEach((m) => { m.emissiveIntensity = 2.0; });
+    renderer.toneMappingExposure = 1.02;
+  } else {
+    scene.background.setHex(0x162044);
+    scene.fog.color.setHex(0x1C254B);
+    hemi.color.setHex(0x475A92);
+    hemi.groundColor.setHex(0x23243B);
+    hemi.intensity = 0.48;
+    sun.color.setHex(0x9FB9FF);
+    sun.intensity = 0.48;
+    sun.position.set(11, 13, -7);
+    fillLight.intensity = 0.22;
+    scene.environmentIntensity = 0.2;
+    shopLight.intensity = 13.5;
+    bulbMats.forEach((m) => { m.emissiveIntensity = 3.0; });
+    renderer.toneMappingExposure = 1.0;
+  }
+}
+
+document.querySelectorAll(".time-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    applyTimeOfDay(btn.dataset.time);
+    playSquishPop(btn.dataset.time === "night" ? 0.78 : btn.dataset.time === "sunset" ? 0.92 : 1.1);
   });
 });
 

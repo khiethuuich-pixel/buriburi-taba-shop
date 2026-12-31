@@ -932,6 +932,44 @@ a {
   transform: translateX(-50%) translateY(4px);
 }
 
+/* Day / Sunset / Night Segmented Switch */
+.time-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  border: var(--border);
+  background: rgba(255, 248, 238, 0.94);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-xs);
+}
+
+.time-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  transition: background 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+
+.time-btn:hover {
+  color: var(--ink);
+  background: var(--yellow-soft);
+}
+
+.time-btn.is-active {
+  background: var(--indigo);
+  color: var(--yellow);
+}
+
 @media (max-width: 720px) {
   .hud-brand-text span,
   .pill-btn .lbl-hide-sm {

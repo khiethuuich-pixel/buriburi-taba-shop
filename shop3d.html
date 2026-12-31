@@ -16,7 +16,7 @@
     href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="css/shop3d.css?v=2" />
+  <link rel="stylesheet" href="css/shop3d.css?v=3" />
 
   <script type="importmap">
     {
@@ -60,6 +60,11 @@
     </div>
 
     <div class="hud-right">
+      <div class="time-switch" role="group" aria-label="Chọn thời điểm trong ngày">
+        <button type="button" class="time-btn is-active" data-time="day" title="Ban ngày">☀️ <span class="lbl-hide-sm">Ngày</span></button>
+        <button type="button" class="time-btn" data-time="sunset" title="Hoàng hôn">🌅 <span class="lbl-hide-sm">Hoàng hôn</span></button>
+        <button type="button" class="time-btn" data-time="night" title="Ban đêm">🌙 <span class="lbl-hide-sm">Đêm</span></button>
+      </div>
       <button id="sound-btn" type="button" class="pill-btn" aria-pressed="false" title="Bật/tắt tiếng bóp squishy">
         <span>🔊</span>
         <span class="lbl-hide-sm" id="sound-lbl">Âm: Tắt</span>
@@ -147,6 +152,6 @@
   <div id="toast" class="toast" aria-live="polite"></div>
 
   <script src="js/products.js"></script>
-  <script type="module" src="js/shop3d.js?v=4"></script>
+  <script type="module" src="js/shop3d.js?v=6"></script>
 </body>
 </html>
