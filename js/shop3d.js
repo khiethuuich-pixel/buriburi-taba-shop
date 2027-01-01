@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildExterior } from "./exterior3d.js?v=6";
-import { buildCharacter3D } from "./characters3d.js?v=2";
+import { buildCharacter3D } from "./characters3d.js?v=3";
 
 const CFG = window.SHOP_CONFIG;
 const PRODUCTS = window.PRODUCTS;
@@ -1422,10 +1422,16 @@ if (exterior.busGroup) {
   });
 }
 
-/* -------------------- Playable 3D Kid Avatar -------------------- */
+/* -------------------- Playable 3D Avatar (Kids + Owner Heo Buri) -------------------- */
 let playerAvatar = null;
 let playerHitEntryIndex = -1;
-let playerPos = new THREE.Vector3(-2.25, 0.0, 0.95);
+const CUSTOMER_SPAWN = new THREE.Vector3(-3.45, 0.0, 1.55);
+const OWNER_SPAWN = new THREE.Vector3(0.0, 0.0, -1.75);
+let playerPos = CUSTOMER_SPAWN.clone();
+
+function refreshHitMeshes() {
+  hitMeshes = interactiveItems.filter((it) => it.hitMesh && !it.isDisabled).map((it) => it.hitMesh);
+}
 
 /* -------------------- Raycasting & Hover / Click -------------------- */
 const raycaster = new THREE.Raycaster();
@@ -1440,14 +1446,25 @@ function spawnPlayerAvatar(user) {
   }
   if (playerHitEntryIndex >= 0) {
     interactiveItems[playerHitEntryIndex] = { ...interactiveItems[playerHitEntryIndex], hitMesh: null, isDisabled: true };
-    hitMeshes = interactiveItems.filter((it) => it.hitMesh).map((it) => it.hitMesh);
     playerHitEntryIndex = -1;
   }
-  if (!user) return;
 
+  const isOwnerBuri = !!(user && (user.characterId === "buri_owner" || user.role === "owner"));
+  // Hide static counter statue while the owner is actively controlling playable Heo Buri
+  mascotGroup.visible = !isOwnerBuri;
+  mascotEntry.isDisabled = isOwnerBuri;
+  refreshHitMeshes();
+
+  const hudHint = document.getElementById("hud-hint");
+  if (!user) {
+    if (hudHint) hudHint.textContent = "Kéo để xoay 360° · Cuộn để zoom · Chạm vào từng bé taba để bóp & mua!";
+    return;
+  }
+
+  playerPos.copy(isOwnerBuri ? OWNER_SPAWN : CUSTOMER_SPAWN);
   playerAvatar = buildCharacter3D(user.characterId, user.nickname);
   playerAvatar.root.position.copy(playerPos);
-  playerAvatar.root.rotation.y = 0.25;
+  playerAvatar.root.rotation.y = isOwnerBuri ? 0.0 : 0.35;
   scene.add(playerAvatar.root);
 
   playerHitEntryIndex = interactiveItems.length;
@@ -1461,14 +1478,25 @@ function spawnPlayerAvatar(user) {
     baseScale: playerAvatar.root.scale.clone(),
     squishTime: -1,
     hoverRing: null,
-    label: `${user.nickname} (${playerAvatar.character.name}) — Bấm để nhảy!`,
+    label: isOwnerBuri
+      ? `👑 ${user.nickname} (Chủ tiệm Heo Buri) — Nhấn W A S D để đi tự do!`
+      : `${user.nickname} (${playerAvatar.character.name}) — Bấm để nhảy!`,
     priceText: ""
   });
-  hitMeshes = interactiveItems.filter((it) => it.hitMesh).map((it) => it.hitMesh);
+  refreshHitMeshes();
 
   playerAvatar.triggerHop();
-  showBubble(`Xin chào ${user.nickname}! Cùng ${playerAvatar.character.name} dạo quán Buri Tabadi nhé~`);
-  playSquishPop(1.18);
+  if (isOwnerBuri) {
+    if (hudHint) hudHint.textContent = "Chủ tiệm Heo Buri: Dùng W A S D / mũi tên để đi tự do · Kéo để xoay 360°";
+    showBubble("Chủ tiệm Buri Tabadi đã vào ca! Dùng W A S D / mũi tên để di chuyển tự do khắp quán nhé~");
+    playSquishPop(0.95);
+  } else {
+    if (hudHint) hudHint.textContent = store.walkMode
+      ? "Dùng W A S D / phím mũi tên để đi dạo · Kéo để quay đầu · Chạm bé taba để xem"
+      : "Kéo để xoay 360° · Cuộn để zoom · Chạm vào từng bé taba để bóp & mua!";
+    showBubble(`Xin chào ${user.nickname}! Cùng ${playerAvatar.character.name} dạo quán Buri Tabadi nhé~`);
+    playSquishPop(1.18);
+  }
 }
 
 let pointerDownAt = { x: 0, y: 0 };
@@ -1852,6 +1880,17 @@ document.querySelectorAll(".zone-btn").forEach((btn) => {
     if (!z) return;
     setActiveZoneBtn(btn.dataset.zone);
     closeProductPanel();
+    const isOwnerActive = !!(playerAvatar && playerAvatar.character.id === "buri_owner");
+    if (btn.dataset.zone === "mascot" && isOwnerActive) {
+      glideTo(
+        new THREE.Vector3(playerPos.x, 2.55, playerPos.z + 4.4),
+        new THREE.Vector3(playerPos.x, 1.35, playerPos.z),
+        0.85
+      );
+      playerAvatar.triggerHop();
+      showBubble("Chủ tiệm Buri Tabadi đang trực! Dùng W A S D để đi tự do nhé~");
+      return;
+    }
     glideTo(z.pos, z.target, 0.85);
     if (btn.dataset.zone === "mascot") {
       mascotEntry.squishTime = 0;
@@ -1932,11 +1971,22 @@ document.getElementById("walk-btn").addEventListener("click", (e) => {
   e.currentTarget.classList.toggle("is-active", store.walkMode);
   document.getElementById("walk-lbl").textContent = store.walkMode ? "Đang đi dạo" : "Đi dạo";
   document.getElementById("walk-pad").classList.toggle("is-visible", store.walkMode);
-  document.getElementById("hud-hint").textContent = store.walkMode
-    ? "Dùng W A S D / phím mũi tên để đi dạo · Kéo để quay đầu · Chạm bé taba để xem"
-    : "Kéo để xoay 360° · Cuộn để zoom · Chạm vào từng bé taba để bóp & mua!";
+  const isOwnerActive = !!(playerAvatar && playerAvatar.character.id === "buri_owner");
+  document.getElementById("hud-hint").textContent = isOwnerActive
+    ? "Chủ tiệm Heo Buri: Dùng W A S D / mũi tên để đi tự do · Kéo để xoay 360°"
+    : store.walkMode
+      ? "Dùng W A S D / phím mũi tên để đi dạo · Kéo để quay đầu · Chạm bé taba để xem"
+      : "Kéo để xoay 360° · Cuộn để zoom · Chạm vào từng bé taba để bóp & mua!";
   if (store.walkMode) {
-    glideTo(new THREE.Vector3(0, 1.85, 3.85), new THREE.Vector3(0, 1.65, -1.5), 0.7);
+    if (isOwnerActive) {
+      glideTo(
+        new THREE.Vector3(playerPos.x, 2.3, playerPos.z + 4.2),
+        new THREE.Vector3(playerPos.x, 1.35, playerPos.z),
+        0.7
+      );
+    } else {
+      glideTo(new THREE.Vector3(0, 1.85, 3.85), new THREE.Vector3(0, 1.65, -1.5), 0.7);
+    }
   }
 });
 
@@ -1986,9 +2036,10 @@ function animate() {
     if (t >= 1) camAnim = null;
   }
 
-  // Optional WASD walk movement (drives the 3D kid avatar when logged in!)
+  // WASD walk movement (always enabled for owner Heo Buri, or when Đi dạo mode is toggled!)
   let isPlayerMoving = false;
-  if (store.walkMode && pressedKeys.size > 0) {
+  const isOwnerBuriActive = !!(playerAvatar && playerAvatar.character.id === "buri_owner");
+  if ((store.walkMode || isOwnerBuriActive) && pressedKeys.size > 0) {
     camAnim = null;
     camera.getWorldDirection(forwardVec);
     forwardVec.y = 0;
@@ -2002,10 +2053,11 @@ function animate() {
     if (moveVec.lengthSq() > 0) {
       isPlayerMoving = true;
       moveVec.normalize();
-      const step = moveVec.clone().multiplyScalar(3.4 * dt);
+      const step = moveVec.clone().multiplyScalar((isOwnerBuriActive ? 3.8 : 3.4) * dt);
       if (playerAvatar) {
+        const minZ = isOwnerBuriActive ? -2.15 : -1.6;
         const nextX = THREE.MathUtils.clamp(playerPos.x + step.x, -10.5, 10.5);
-        const nextZ = THREE.MathUtils.clamp(playerPos.z + step.z, -1.6, 10.2);
+        const nextZ = THREE.MathUtils.clamp(playerPos.z + step.z, minZ, 10.2);
         const dx = nextX - playerPos.x;
         const dz = nextZ - playerPos.z;
         playerPos.x = nextX;

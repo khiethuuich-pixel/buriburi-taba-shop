@@ -1,7 +1,9 @@
 /**
  * ==========================================================================
- * BURI BURI TABA — Đăng ký Email & Tạo Nhân Vật Nhí (Cu Shin & Maruko)
+ * BURI TABADI — Đăng ký Email, Nhân Vật Nhí (Cu Shin & Maruko) & Khóa Chủ Tiệm
  * Lưu trữ cục bộ trong trình duyệt (localStorage) cho GitHub Pages.
+ * Nhân vật Heo Buri ("buri_owner") được khóa độc quyền cho duy nhất tài khoản
+ * Chủ tiệm — khách và các tài khoản khác chỉ chọn trong 16 bé.
  * ==========================================================================
  */
 
@@ -10,9 +12,11 @@
 
   const ACCOUNTS_KEY = "buriburi_accounts_v1";
   const SESSION_KEY = "buriburi_active_user_v1";
+  const OWNER_KEY = "buriburi_owner_v1";
+  const OWNER_CHAR_ID = "buri_owner";
 
   let onUserReadyCb = null;
-  let currentTab = "register"; // "register" | "login" | "edit"
+  let currentTab = "register"; // "register" | "login" | "owner" | "edit"
   let selectedGroup = "all";
   let selectedCharId = "shin";
 
@@ -33,6 +37,21 @@
     }
   }
 
+  function getOwnerAccount() {
+    return loadJSON(OWNER_KEY, null);
+  }
+
+  function isOwnerUser(user) {
+    return !!(user && (user.role === "owner" || user.characterId === OWNER_CHAR_ID));
+  }
+
+  function maskEmail(email) {
+    const parts = String(email || "").split("@");
+    if (parts.length !== 2) return "***";
+    const name = parts[0];
+    return (name.length <= 2 ? name[0] + "*" : name.slice(0, 2) + "***") + "@" + parts[1];
+  }
+
   async function hashPassword(str) {
     const data = new TextEncoder().encode("buriburi:" + str);
     if (window.crypto && crypto.subtle) {
@@ -48,7 +67,16 @@
   }
 
   function getActiveUser() {
-    return loadJSON(SESSION_KEY, null);
+    const user = loadJSON(SESSION_KEY, null);
+    if (!user) return null;
+    // Enforce lock: if session claims buri_owner but doesn't match the stored owner email, strip it
+    if (user.characterId === OWNER_CHAR_ID || user.role === "owner") {
+      const owner = getOwnerAccount();
+      if (!owner || user.email !== owner.email) {
+        return { ...user, characterId: "shin", role: "customer" };
+      }
+    }
+    return user;
   }
 
   function setActiveUser(user) {
@@ -61,12 +89,23 @@
   function updateProfileChip(user) {
     const chip = document.getElementById("player-chip");
     if (!chip) return;
+    chip.classList.toggle("is-owner", isOwnerUser(user));
     if (!user) {
       chip.innerHTML = `
         <span class="chip-avatar">${window.renderCharacterSVG("shin")}</span>
         <span class="chip-text">
           <strong>Tạo nhân vật</strong>
-          <span>Đăng ký bằng email</span>
+          <span>Đăng ký / Chủ tiệm</span>
+        </span>
+      `;
+      return;
+    }
+    if (isOwnerUser(user)) {
+      chip.innerHTML = `
+        <span class="chip-avatar">${window.renderCharacterSVG(OWNER_CHAR_ID)}</span>
+        <span class="chip-text">
+          <strong>👑 ${escapeHTML(user.nickname)}</strong>
+          <span>Chủ tiệm Buri · Điều khiển tự do</span>
         </span>
       `;
       return;
@@ -93,6 +132,7 @@
   function renderCharGrid() {
     const grid = document.getElementById("char-grid");
     if (!grid) return;
+    if (selectedCharId === OWNER_CHAR_ID) selectedCharId = "shin";
     const list = selectedGroup === "all"
       ? window.KID_CHARACTERS
       : window.KID_CHARACTERS.filter((c) => c.group === selectedGroup);
@@ -138,12 +178,58 @@
     `;
   }
 
+  function renderModeTabs(activeTab) {
+    return `
+      <div class="auth-mode-tabs">
+        <button type="button" class="mode-tab${activeTab === "register" ? " is-active" : ""}" data-mode="register">Đăng ký &amp; Tạo nhân vật</button>
+        <button type="button" class="mode-tab${activeTab === "login" ? " is-active" : ""}" data-mode="login">Đăng nhập</button>
+        <button type="button" class="mode-tab mode-tab-owner${activeTab === "owner" ? " is-active" : ""}" data-mode="owner">👑 Chủ tiệm (Buri)</button>
+      </div>
+    `;
+  }
+
+  function renderOwnerLockNotice() {
+    return `
+      <div class="owner-lock-banner">
+        <img src="assets/img/owner_buriburi.jpg" alt="Heo Buri chủ tiệm" />
+        <span><strong>🔒 Heo Buri (Độc quyền Chủ tiệm):</strong> Ngoài chủ tiệm ra, không ai khác có thể chọn nhân vật này.</span>
+      </div>
+    `;
+  }
+
   function renderAuthModalContent() {
     const body = document.getElementById("auth-modal-body");
     const active = getActiveUser();
+    const owner = getOwnerAccount();
 
-    if (currentTab === "edit" && active) {
-      selectedCharId = active.characterId;
+    if (currentTab === "edit" && active && isOwnerUser(active)) {
+      body.innerHTML = `
+        <div class="auth-header">
+          <h2>👑 Hồ sơ Chủ tiệm (Heo Buri)</h2>
+          <p>Đang đăng nhập: <strong>${escapeHTML(active.email)}</strong></p>
+        </div>
+        <div class="owner-hero-card">
+          <div class="owner-hero-avatar">${window.renderCharacterSVG(OWNER_CHAR_ID)}</div>
+          <div>
+            <strong>Heo Buri — Nhân vật mặc định độc quyền</strong>
+            <p>Đã khóa riêng cho tài khoản của bạn. Dùng phím <strong>W A S D / mũi tên</strong> (hoặc nút <strong>Đi dạo</strong>) để di chuyển tự do khắp cửa hàng!</p>
+          </div>
+        </div>
+        <form id="auth-form" class="auth-form">
+          <div class="field">
+            <label for="auth-nickname">Tên hiển thị trên đầu Heo Buri</label>
+            <input id="auth-nickname" type="text" required maxlength="20" value="${escapeHTML(active.nickname)}" data-touched="1" />
+          </div>
+          <div id="auth-err" class="auth-err" aria-live="polite"></div>
+          <div class="auth-actions">
+            <button type="button" id="auth-logout-btn" class="btn btn-secondary">Đăng xuất</button>
+            <button type="submit" class="btn btn-primary" style="flex:1">Lưu tên &amp; tiếp tục điều khiển</button>
+          </div>
+          <p class="auth-note">Khóa chủ tiệm lưu cục bộ tại trình duyệt (<code>localStorage</code>) do web chạy tĩnh trên GitHub Pages.</p>
+        </form>
+      `;
+    } else if (currentTab === "edit" && active) {
+      selectedCharId = active.characterId === OWNER_CHAR_ID ? "shin" : active.characterId;
       body.innerHTML = `
         <div class="auth-header">
           <h2>Đổi nhân vật &amp; Hồ sơ</h2>
@@ -156,6 +242,7 @@
               <input id="auth-nickname" type="text" required maxlength="20" value="${escapeHTML(active.nickname)}" data-touched="1" />
             </div>
           </div>
+          ${renderOwnerLockNotice()}
           <div class="char-section-head">
             <span class="scent-label" style="margin:0">Chọn nhân vật nhí (chỉ học sinh/bé)</span>
             <div class="char-tabs">
@@ -171,16 +258,83 @@
           </div>
         </form>
       `;
+    } else if (currentTab === "owner") {
+      if (!owner) {
+        body.innerHTML = `
+          <div class="auth-header">
+            <h2>👑 Thiết lập Chủ tiệm (Heo Buri)</h2>
+            <p>Đăng ký email &amp; mật khẩu chủ tiệm ngay trên trình duyệt để khóa độc quyền nhân vật <strong>Heo Buri</strong>.</p>
+          </div>
+          ${renderModeTabs("owner")}
+          <div class="owner-hero-card">
+            <div class="owner-hero-avatar">${window.renderCharacterSVG(OWNER_CHAR_ID)}</div>
+            <div>
+              <strong>Chủ tiệm Heo Buri (Mặc định của bạn)</strong>
+              <p>Sau khi khóa, bạn có thể điều khiển Heo Buri đi tự do trong cửa hàng bằng <strong>W A S D / mũi tên</strong>. Tài khoản khác sẽ không thể chọn Heo Buri.</p>
+            </div>
+          </div>
+          <form id="auth-form" class="auth-form">
+            <div class="auth-grid-3">
+              <div class="field">
+                <label for="auth-email">Email chủ tiệm *</label>
+                <input id="auth-email" type="email" required placeholder="chutiem@gmail.com" />
+              </div>
+              <div class="field">
+                <label for="auth-pass">Mật khẩu chủ tiệm *</label>
+                <input id="auth-pass" type="password" required minlength="6" placeholder="Ít nhất 6 ký tự" />
+              </div>
+              <div class="field">
+                <label for="auth-nickname">Tên hiển thị</label>
+                <input id="auth-nickname" type="text" required maxlength="20" value="Chủ tiệm Buri" data-touched="1" />
+              </div>
+            </div>
+            <div id="auth-err" class="auth-err" aria-live="polite"></div>
+            <div class="auth-actions">
+              <button type="button" id="auth-skip-btn" class="btn btn-secondary">Xem nhanh</button>
+              <button type="submit" class="btn btn-yellow" style="flex:1">👑 Khóa &amp; vào vai Heo Buri</button>
+            </div>
+            <p class="auth-note">Web chạy tĩnh trên GitHub Pages nên khóa chủ tiệm được lưu cục bộ trong <code>localStorage</code> trình duyệt này. Muốn khóa toàn cầu trên mọi thiết bị, cần kết nối backend (như Firebase Auth).</p>
+          </form>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="auth-header">
+            <h2>👑 Đăng nhập Chủ tiệm (Heo Buri)</h2>
+            <p>Nhân vật Heo Buri đã được khóa riêng cho <strong>${escapeHTML(maskEmail(owner.email))}</strong>.</p>
+          </div>
+          ${renderModeTabs("owner")}
+          <div class="owner-hero-card">
+            <div class="owner-hero-avatar">${window.renderCharacterSVG(OWNER_CHAR_ID)}</div>
+            <div>
+              <strong>🔒 Chỉ chủ tiệm mới điều khiển được Heo Buri</strong>
+              <p>Nhập đúng email và mật khẩu chủ tiệm để vào tiệm và điều khiển Heo Buri đi lại tự do.</p>
+            </div>
+          </div>
+          <form id="auth-form" class="auth-form">
+            <div class="field">
+              <label for="auth-email">Email chủ tiệm *</label>
+              <input id="auth-email" type="email" required placeholder="${escapeHTML(maskEmail(owner.email))}" />
+            </div>
+            <div class="field">
+              <label for="auth-pass">Mật khẩu chủ tiệm *</label>
+              <input id="auth-pass" type="password" required minlength="6" placeholder="Nhập mật khẩu chủ tiệm" />
+            </div>
+            <div id="auth-err" class="auth-err" aria-live="polite"></div>
+            <div class="auth-actions">
+              <button type="button" id="auth-skip-btn" class="btn btn-secondary">Xem nhanh</button>
+              <button type="submit" class="btn btn-yellow" style="flex:1">👑 Đăng nhập Heo Buri</button>
+            </div>
+            <p class="auth-note">Khóa chủ tiệm lưu cục bộ tại trình duyệt (<code>localStorage</code>).</p>
+          </form>
+        `;
+      }
     } else if (currentTab === "login") {
       body.innerHTML = `
         <div class="auth-header">
           <h2>Chào mừng bạn quay lại!</h2>
           <p>Đăng nhập bằng email đã tạo trên trình duyệt này.</p>
         </div>
-        <div class="auth-mode-tabs">
-          <button type="button" class="mode-tab" data-mode="register">Đăng ký &amp; Tạo nhân vật</button>
-          <button type="button" class="mode-tab is-active" data-mode="login">Đăng nhập</button>
-        </div>
+        ${renderModeTabs("login")}
         <form id="auth-form" class="auth-form">
           <div class="field">
             <label for="auth-email">Email *</label>
@@ -199,16 +353,14 @@
         </form>
       `;
     } else {
+      if (selectedCharId === OWNER_CHAR_ID) selectedCharId = "shin";
       const ch = window.findCharacter(selectedCharId);
       body.innerHTML = `
         <div class="auth-header">
           <h2>Đăng ký &amp; Tạo nhân vật nhí</h2>
           <p>Chọn 1 bé trong <strong>Cu Shin</strong> hoặc <strong>Maruko</strong> để hóa thân dạo quán Buri Tabadi!</p>
         </div>
-        <div class="auth-mode-tabs">
-          <button type="button" class="mode-tab is-active" data-mode="register">Đăng ký &amp; Tạo nhân vật</button>
-          <button type="button" class="mode-tab" data-mode="login">Đăng nhập</button>
-        </div>
+        ${renderModeTabs("register")}
         <form id="auth-form" class="auth-form">
           <div class="auth-grid-3">
             <div class="field">
@@ -225,6 +377,7 @@
             </div>
           </div>
 
+          ${renderOwnerLockNotice()}
           <div class="char-section-head">
             <span class="scent-label" style="margin:0">Chọn nguyên mẫu nhân vật nhí (16 bé)</span>
             <div class="char-tabs">
@@ -280,6 +433,7 @@
     const logoutBtn = document.getElementById("auth-logout-btn");
     if (logoutBtn) {
       logoutBtn.addEventListener("click", () => {
+        selectedCharId = "shin";
         setActiveUser(null);
         currentTab = "login";
         renderAuthModalContent();
@@ -306,19 +460,44 @@
     const errEl = document.getElementById("auth-err");
     errEl.textContent = "";
     const accounts = loadJSON(ACCOUNTS_KEY, []);
+    const owner = getOwnerAccount();
 
     if (currentTab === "edit") {
       const active = getActiveUser();
       if (!active) return;
+
+      if (isOwnerUser(active)) {
+        const nick = document.getElementById("auth-nickname").value.trim() || "Chủ tiệm Buri";
+        if (owner && owner.email === active.email) {
+          owner.nickname = nick;
+          saveJSON(OWNER_KEY, owner);
+        }
+        const idx = accounts.findIndex((a) => a.email === active.email);
+        if (idx >= 0) {
+          accounts[idx].nickname = nick;
+          accounts[idx].characterId = OWNER_CHAR_ID;
+          accounts[idx].role = "owner";
+          saveJSON(ACCOUNTS_KEY, accounts);
+        }
+        setActiveUser({ email: active.email, nickname: nick, characterId: OWNER_CHAR_ID, role: "owner" });
+        closeAuthModal();
+        return;
+      }
+
+      if (selectedCharId === OWNER_CHAR_ID) {
+        errEl.textContent = "Heo Buri là nhân vật độc quyền của Chủ tiệm, không ai khác được chọn nhé!";
+        return;
+      }
+
       const nick = document.getElementById("auth-nickname").value.trim() || window.findCharacter(selectedCharId).name;
       const idx = accounts.findIndex((a) => a.email === active.email);
       if (idx >= 0) {
         accounts[idx].nickname = nick;
         accounts[idx].characterId = selectedCharId;
+        accounts[idx].role = "customer";
         saveJSON(ACCOUNTS_KEY, accounts);
       }
-      const updated = { ...active, nickname: nick, characterId: selectedCharId };
-      setActiveUser(updated);
+      setActiveUser({ email: active.email, nickname: nick, characterId: selectedCharId, role: "customer" });
       closeAuthModal();
       return;
     }
@@ -337,18 +516,72 @@
 
     const passHash = await hashPassword(pass);
 
+    if (currentTab === "owner") {
+      if (!owner) {
+        if (accounts.some((a) => a.email === email && a.role !== "owner")) {
+          errEl.textContent = "Email này đã đăng ký làm tài khoản khách. Hãy dùng email riêng cho Chủ tiệm nhé!";
+          return;
+        }
+        const nickname = (document.getElementById("auth-nickname").value.trim() || "Chủ tiệm Buri");
+        const ownerRecord = {
+          email,
+          passHash,
+          nickname,
+          characterId: OWNER_CHAR_ID,
+          role: "owner",
+          claimedAt: new Date().toISOString()
+        };
+        saveJSON(OWNER_KEY, ownerRecord);
+        const existingIdx = accounts.findIndex((a) => a.email === email);
+        if (existingIdx >= 0) accounts[existingIdx] = ownerRecord;
+        else accounts.push(ownerRecord);
+        saveJSON(ACCOUNTS_KEY, accounts);
+        setActiveUser({ email, nickname, characterId: OWNER_CHAR_ID, role: "owner" });
+        closeAuthModal();
+        return;
+      }
+
+      if (email !== owner.email || passHash !== owner.passHash) {
+        errEl.textContent = "Chỉ đúng email và mật khẩu Chủ tiệm mới điều khiển được Heo Buri!";
+        return;
+      }
+      setActiveUser({ email: owner.email, nickname: owner.nickname, characterId: OWNER_CHAR_ID, role: "owner" });
+      closeAuthModal();
+      return;
+    }
+
     if (currentTab === "login") {
+      // Allow owner to sign in via regular Login tab as well
+      if (owner && owner.email === email) {
+        if (passHash !== owner.passHash) {
+          errEl.textContent = "Mật khẩu Chủ tiệm chưa đúng!";
+          return;
+        }
+        setActiveUser({ email: owner.email, nickname: owner.nickname, characterId: OWNER_CHAR_ID, role: "owner" });
+        closeAuthModal();
+        return;
+      }
+
       const found = accounts.find((a) => a.email === email);
       if (!found || found.passHash !== passHash) {
         errEl.textContent = "Email hoặc mật khẩu chưa đúng (hoặc chưa đăng ký trên máy này).";
         return;
       }
-      setActiveUser({ email: found.email, nickname: found.nickname, characterId: found.characterId });
+      const safeCharId = found.characterId === OWNER_CHAR_ID ? "shin" : found.characterId;
+      setActiveUser({ email: found.email, nickname: found.nickname, characterId: safeCharId, role: "customer" });
       closeAuthModal();
       return;
     }
 
-    // Register
+    // Register regular customer account (strictly cannot pick buri_owner)
+    if (selectedCharId === OWNER_CHAR_ID) {
+      errEl.textContent = "Heo Buri là nhân vật độc quyền của Chủ tiệm, không ai khác được chọn nhé!";
+      return;
+    }
+    if (owner && email === owner.email) {
+      errEl.textContent = "Email này thuộc Chủ tiệm — hãy chuyển sang tab Chủ tiệm (Buri) để đăng nhập!";
+      return;
+    }
     if (accounts.some((a) => a.email === email)) {
       errEl.textContent = "Email này đã đăng ký rồi — hãy chuyển sang tab Đăng nhập nhé!";
       return;
@@ -359,11 +592,12 @@
       passHash,
       nickname,
       characterId: selectedCharId,
+      role: "customer",
       createdAt: new Date().toISOString()
     };
     accounts.push(record);
     saveJSON(ACCOUNTS_KEY, accounts);
-    setActiveUser({ email, nickname, characterId: selectedCharId });
+    setActiveUser({ email, nickname, characterId: selectedCharId, role: "customer" });
     closeAuthModal();
   }
 
@@ -379,7 +613,10 @@
   }
 
   window.BuriAuth = {
+    OWNER_CHAR_ID,
     getActiveUser,
+    getOwnerAccount,
+    isOwnerUser,
     openAuthModal,
     closeAuthModal,
     init(cb) {

@@ -267,14 +267,37 @@ window.KID_CHARACTERS = [
   }
 ];
 
+/* Exclusive Shop Owner Character — NOT included in KID_CHARACTERS so guests/customers cannot pick him */
+window.OWNER_CHARACTER = {
+  id: "buri_owner",
+  name: "Heo Buri",
+  fullName: "Chủ tiệm Buri Tabadi",
+  group: "owner",
+  groupLabel: "Chủ tiệm (Độc quyền)",
+  ownerOnly: true,
+  skin: "#E4A6A0",
+  hair: "#201C1D",
+  shirt: "#E4A6A0",
+  bottom: "#6F669E",
+  shoes: "#F5D2CC",
+  accent: "#EED055",
+  style: "buri_owner",
+  scale: 1.0,
+  quote: "Ta là chủ tiệm Buri Tabadi! Đi tuần một vòng coi kệ nào còn thiếu hàng nào~"
+};
+
 window.findCharacter = function (id) {
+  if (id === "buri_owner") return window.OWNER_CHARACTER;
   return window.KID_CHARACTERS.find((c) => c.id === id) || window.KID_CHARACTERS[0];
 };
 
 /**
- * Render crisp hand-crafted SVG portrait badge for each kid character
+ * Render crisp hand-crafted SVG portrait badge for each kid character (or real photo for owner Heo Buri)
  */
 window.renderCharacterSVG = function (charId) {
+  if (charId === "buri_owner") {
+    return `<img src="assets/img/owner_buriburi.jpg" alt="Chủ tiệm Heo Buri" style="width:100%;height:100%;object-fit:cover;display:block" />`;
+  }
   const c = window.findCharacter(charId);
   let hairBack = "";
   let hairFront = "";
