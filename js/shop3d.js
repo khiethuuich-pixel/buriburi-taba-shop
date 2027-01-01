@@ -263,14 +263,14 @@ function makeRugTexture() {
   return tex;
 }
 
-function makeSignTexture(title, bg = "#FFF8EE", fg = "#241C1E", accent = "#FF6B8B", w = 512, h = 140) {
+function makeSignTexture(title, bg = "#FFF2F5", fg = "#3A1D18", accent = "#FB82A0", w = 512, h = 140) {
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const ctx = c.getContext("2d");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#241C1E";
+  ctx.strokeStyle = "#3A1D18";
   ctx.lineWidth = 10;
   ctx.strokeRect(5, 5, w - 10, h - 10);
   ctx.fillStyle = accent;
@@ -347,9 +347,9 @@ function makePriceTagTexture(label) {
   c.width = 160;
   c.height = 96;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#FFF8EE";
+  ctx.fillStyle = "#FFF2F5";
   ctx.fillRect(0, 0, 160, 96);
-  ctx.strokeStyle = "#241C1E";
+  ctx.strokeStyle = "#3A1D18";
   ctx.lineWidth = 8;
   ctx.strokeRect(4, 4, 152, 88);
   ctx.fillStyle = "#FFD23F";
@@ -364,7 +364,7 @@ function makePriceTagTexture(label) {
   return tex;
 }
 
-function makeAwningTexture(c1 = "#FF8FA8", c2 = "#FFF8EE") {
+function makeAwningTexture(c1 = "#FAA9B9", c2 = "#FFF2F5") {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 128;
@@ -443,8 +443,8 @@ scene.add(fillLight);
 const matInk = new THREE.MeshStandardMaterial({ color: 0x241C1E, roughness: 0.7 });
 const matOak = new THREE.MeshStandardMaterial({ color: 0xD8A878, roughness: 0.68, metalness: 0.02 });
 const matOakDark = new THREE.MeshStandardMaterial({ color: 0xB88255, roughness: 0.72 });
-const matCream = new THREE.MeshStandardMaterial({ color: 0xFFF7EB, roughness: 0.75 });
-const matBlushWall = new THREE.MeshStandardMaterial({ color: 0xFBD4DE, roughness: 0.85 });
+const matCream = new THREE.MeshStandardMaterial({ color: 0xFFF0F4, roughness: 0.76 });
+const matBlushWall = new THREE.MeshStandardMaterial({ color: 0xFCCAD6, roughness: 0.84 });
 const matIndigo = new THREE.MeshStandardMaterial({ color: 0x302642, roughness: 0.78, sheen: 0.4 });
 const matGold = new THREE.MeshStandardMaterial({ color: 0xFFD23F, roughness: 0.35, metalness: 0.28 });
 
@@ -574,7 +574,7 @@ room.add(rug);
 const mainSign = new THREE.Mesh(
   new THREE.BoxGeometry(4.4, 0.95, 0.14),
   new THREE.MeshStandardMaterial({
-    map: makeSignTexture("BURI TABADI", "#FFF8EE", "#241C1E", "#FF6B8B", 720, 160),
+    map: makeSignTexture("BURI TABADI", "#FFF2F5", "#3A1D18", "#FB82A0", 720, 160),
     roughness: 0.5
   })
 );
@@ -766,7 +766,7 @@ function buildShelfUnit(label, awningColor) {
   // Striped tilted mini awning
   const awning = new THREE.Mesh(
     new THREE.BoxGeometry(w + 0.28, 0.08, 0.62),
-    new THREE.MeshStandardMaterial({ map: makeAwningTexture(awningColor, "#FFF8EE"), roughness: 0.72 })
+    new THREE.MeshStandardMaterial({ map: makeAwningTexture(awningColor, "#FFF2F5"), roughness: 0.72 })
   );
   awning.rotation.x = 0.42;
   awning.position.set(0, 2.52, d / 2 - 0.08);
@@ -774,7 +774,7 @@ function buildShelfUnit(label, awningColor) {
   // Header sign (widened to fit longer Vietnamese titles cleanly with generous padding)
   const sign = new THREE.Mesh(
     new THREE.BoxGeometry(2.58, 0.44, 0.08),
-    new THREE.MeshStandardMaterial({ map: makeSignTexture(label, "#FFF8EE", "#241C1E", awningColor, 580, 108), roughness: 0.5 })
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(label, "#FFF2F5", "#3A1D18", awningColor, 580, 108), roughness: 0.5 })
   );
   sign.position.set(0, 2.86, 0.06);
 

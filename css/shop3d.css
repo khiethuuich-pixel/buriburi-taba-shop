@@ -4,19 +4,19 @@
    ========================================================================== */
 
 :root {
-  --bg-cream: #FFF8EE;
+  --bg-cream: #FFF1F4;
   --bg-surface: #FFFFFF;
-  --ink: #241C1E;
-  --ink-soft: #594B4F;
-  --ink-muted: #847479;
-  --pink: #FF6B8B;
-  --pink-deep: #E84E72;
-  --pink-soft: #FFE4EB;
-  --yellow: #FFD23F;
-  --yellow-soft: #FFF3C2;
-  --indigo: #2F2542;
-  --mint: #3CB396;
-  --mint-soft: #DFF5EF;
+  --ink: #3A1D18;
+  --ink-soft: #6E4448;
+  --ink-muted: #9B7177;
+  --pink: #E65C84;
+  --pink-deep: #CC3E68;
+  --pink-soft: #FDDBE2;
+  --yellow: #FEE394;
+  --yellow-soft: #FFF5D6;
+  --indigo: #C2466C;
+  --mint: #43B29B;
+  --mint-soft: #E0F6F1;
 
   --border: 2px solid var(--ink);
   --border-thin: 1.5px solid var(--ink);
@@ -47,7 +47,7 @@ html, body {
   overflow: hidden;
   font-family: var(--font-body);
   color: var(--ink);
-  background: #FDEFD9;
+  background: #FDE0E7;
   user-select: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -107,7 +107,7 @@ a {
   height: 112px;
   border-radius: 50%;
   border: var(--border);
-  background: #FFF9EE;
+  background: #FFF1F4;
   box-shadow: var(--shadow-md);
   object-fit: cover;
   animation: loadBounce 0.9s var(--ease-squish) infinite alternate;
@@ -181,7 +181,7 @@ a {
   padding: 6px 14px 6px 6px;
   border-radius: var(--radius-pill);
   border: var(--border);
-  background: rgba(255, 248, 238, 0.94);
+  background: rgba(255, 241, 244, 0.94);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-sm);
 }
@@ -192,7 +192,7 @@ a {
   border-radius: 50%;
   border: var(--border-thin);
   object-fit: cover;
-  background: #FFF9EE;
+  background: #FFF1F4;
 }
 
 .hud-brand-text {
@@ -275,7 +275,7 @@ a {
   padding: 7px 13px;
   border-radius: var(--radius-md);
   border: var(--border);
-  background: rgba(255, 248, 238, 0.96);
+  background: rgba(255, 241, 244, 0.96);
   box-shadow: var(--shadow-sm);
   font-size: 12.5px;
   font-weight: 700;
@@ -342,7 +342,7 @@ a {
   font-size: 12px;
   font-weight: 600;
   color: var(--ink);
-  background: rgba(255, 248, 238, 0.88);
+  background: rgba(255, 241, 244, 0.88);
   backdrop-filter: blur(6px);
   padding: 4px 12px;
   border-radius: var(--radius-pill);
@@ -357,7 +357,7 @@ a {
   padding: 7px;
   border-radius: var(--radius-pill);
   border: var(--border);
-  background: rgba(255, 248, 238, 0.94);
+  background: rgba(255, 241, 244, 0.94);
   backdrop-filter: blur(10px);
   box-shadow: var(--shadow-md);
   overflow-x: auto;
@@ -488,7 +488,7 @@ a {
   object-fit: cover;
   border-radius: var(--radius-md);
   border: var(--border);
-  background: #FFF6EA;
+  background: #FFE4EC;
   margin-bottom: 12px;
   display: block;
 }
@@ -639,7 +639,7 @@ a {
   position: fixed;
   inset: 0;
   z-index: 45;
-  background: rgba(36, 28, 30, 0.48);
+  background: rgba(58, 29, 24, 0.48);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.22s ease, visibility 0.22s ease;
@@ -840,7 +840,7 @@ a {
 }
 
 .summary-line.total {
-  border-top: 1.5px dashed #DECFC0;
+  border-top: 1.5px dashed #F0BCC9;
   padding-top: 7px;
   margin: 6px 0 12px;
   font-family: var(--font-display);
@@ -941,7 +941,7 @@ a {
   padding: 3px;
   border-radius: var(--radius-pill);
   border: var(--border);
-  background: rgba(255, 248, 238, 0.94);
+  background: rgba(255, 241, 244, 0.94);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-xs);
 }
@@ -978,7 +978,7 @@ a {
   padding: 4px 13px 4px 5px;
   border-radius: var(--radius-pill);
   border: var(--border);
-  background: rgba(255, 248, 238, 0.96);
+  background: rgba(255, 241, 244, 0.96);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-sm);
   transition: transform 0.15s var(--ease-squish), background 0.18s ease;
@@ -1027,7 +1027,7 @@ a {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(36, 28, 30, 0.56);
+  background: rgba(58, 29, 24, 0.56);
   backdrop-filter: blur(4px);
   opacity: 0;
   visibility: hidden;
@@ -1261,7 +1261,7 @@ a {
 
 .mode-tab-owner.is-active {
   background: #FFD84D;
-  color: #241C1E;
+  color: #3A1D18;
 }
 
 .owner-lock-banner {
@@ -1295,7 +1295,7 @@ a {
   margin: 6px 0 10px;
   border-radius: var(--radius-md);
   border: 2px solid var(--ink);
-  background: linear-gradient(135deg, #FFF8DC, #FFEB9C);
+  background: linear-gradient(135deg, #FFF2F5, #FFE8A3);
   box-shadow: var(--shadow-xs);
 }
 
@@ -1312,7 +1312,7 @@ a {
 .owner-hero-card strong {
   font-family: var(--font-display);
   font-size: 16px;
-  color: #241C1E;
+  color: #3A1D18;
 }
 
 .owner-hero-card p {
