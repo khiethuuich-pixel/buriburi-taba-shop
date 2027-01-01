@@ -279,7 +279,7 @@ function makeSignTexture(title, bg = "#FFF8EE", fg = "#241C1E", accent = "#FF6B8
   ctx.font = `800 ${Math.round(h * 0.42)}px "Baloo 2", "Be Vietnam Pro", system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(title, w / 2, h / 2 - 4);
+  ctx.fillText(title, w / 2, h / 2 - 4, w - 44);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
@@ -771,10 +771,10 @@ function buildShelfUnit(label, awningColor) {
   awning.rotation.x = 0.42;
   awning.position.set(0, 2.52, d / 2 - 0.08);
 
-  // Header sign
+  // Header sign (widened to fit longer Vietnamese titles cleanly with generous padding)
   const sign = new THREE.Mesh(
-    new THREE.BoxGeometry(2.1, 0.42, 0.08),
-    new THREE.MeshStandardMaterial({ map: makeSignTexture(label, "#FFF8EE", "#241C1E", awningColor, 480, 104), roughness: 0.5 })
+    new THREE.BoxGeometry(2.58, 0.44, 0.08),
+    new THREE.MeshStandardMaterial({ map: makeSignTexture(label, "#FFF8EE", "#241C1E", awningColor, 580, 108), roughness: 0.5 })
   );
   sign.position.set(0, 2.86, 0.06);
 
@@ -782,12 +782,12 @@ function buildShelfUnit(label, awningColor) {
   return addShadows(g);
 }
 
-const shelfLeft = buildShelfUnit("KỆ THÚ CƯNG", "#FF7F9E");
+const shelfLeft = buildShelfUnit("CÁC MẪU DỄ THƯƠNG", "#FF7F9E");
 shelfLeft.position.set(-3.65, 0, -2.55);
 shelfLeft.rotation.y = 0.36;
 room.add(shelfLeft);
 
-const shelfRight = buildShelfUnit("CHÂN MÈO & BÁNH", "#59C5A9");
+const shelfRight = buildShelfUnit("CÁC MẪU BÁNH", "#59C5A9");
 shelfRight.position.set(3.65, 0, -2.55);
 shelfRight.rotation.y = -0.36;
 room.add(shelfRight);
@@ -1338,14 +1338,14 @@ function createDisplaySpot(parent, productId, x, y, z, scale = 1.0, showRiser = 
   });
 }
 
-// Left Shelf — "KỆ THÚ CƯNG" (5 animals, generous headroom on lower shelf!)
+// Left Shelf — "CÁC MẪU DỄ THƯƠNG" (5 cute designs, generous headroom on lower shelf!)
 createDisplaySpot(shelfLeft, "heo-hong-ngu",      -1.0, 1.68, 0.06, 1.15);
 createDisplaySpot(shelfLeft, "heo-buri-vip",       0.0, 1.68, 0.06, 1.22);
 createDisplaySpot(shelfLeft, "capybara-quyt",      1.0, 1.68, 0.06, 1.12);
 createDisplaySpot(shelfLeft, "gau-dau-mochi",     -0.55, 0.78, 0.06, 1.18);
 createDisplaySpot(shelfLeft, "tho-trang-daifuku",  0.55, 0.78, 0.06, 1.12);
 
-// Right Shelf — "CHÂN MÈO & BÁNH" (5 paws & foods)
+// Right Shelf — "CÁC MẪU BÁNH" (5 paws & pastry/food designs)
 createDisplaySpot(shelfRight, "chan-meo-dao",     -1.0, 1.68, 0.06, 1.2);
 createDisplaySpot(shelfRight, "chan-meo-den",      0.0, 1.68, 0.06, 1.2);
 createDisplaySpot(shelfRight, "dao-tien-nhung",    1.0, 1.68, 0.06, 1.16);
