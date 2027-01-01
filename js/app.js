@@ -430,9 +430,9 @@
     if (!state.cart.length) {
       wrap.innerHTML = `
         <div class="cart-empty">
-          <img src="assets/img/mascot_buriburi.jpg" alt="Heo Buri Buri đang chờ bạn chọn taba" />
+          <img src="assets/img/owner_buriburi.jpg" alt="Heo Buri Tabadi đang chờ bạn chọn taba" />
           <p><strong>Giỏ hàng đang trống trơn~</strong></p>
-          <p style="font-size:13px; margin-top:4px;">Buri Buri gợi ý bạn rước 1 bé Heo Hiệp Sĩ hoặc Chân Mèo Đào nhé!</p>
+          <p style="font-size:13px; margin-top:4px;">Buri Tabadi gợi ý bạn rước 1 bé Heo Hiệp Sĩ hoặc Chân Mèo Đào nhé!</p>
         </div>
       `;
     } else {
@@ -586,7 +586,7 @@
               Thêm vào giỏ
             </button>
           </div>
-          <p class="detail-care">Tặng kèm túi zip dày chống bụi &amp; sticker Heo Buri Buri cho mọi đơn.</p>
+          <p class="detail-care">Tặng kèm túi zip dày chống bụi &amp; sticker Heo Buri Tabadi cho mọi đơn.</p>
         </div>
       </div>
     `;
@@ -630,7 +630,7 @@
     }).join("");
 
     document.getElementById("checkout-body").innerHTML = `
-      <h2 id="checkout-heading" class="modal-heading">Chốt đơn Buri Buri</h2>
+      <h2 id="checkout-heading" class="modal-heading">Chốt đơn Buri Tabadi</h2>
       <p class="modal-lead">Điền thông tin nhận hàng để tiệm đóng gói ngay kèm sticker quà tặng.</p>
 
       <form id="checkout-form">
@@ -748,7 +748,7 @@
   function renderOrderSuccess(orderId, summaryText) {
     document.getElementById("checkout-body").innerHTML = `
       <div class="success-box">
-        <img src="assets/img/mascot_buriburi.jpg" alt="Heo Buri Buri cảm ơn bạn" style="width:108px;margin:0 auto 6px;mix-blend-mode:multiply;" />
+        <img src="assets/img/owner_buriburi.jpg" alt="Heo Buri Tabadi cảm ơn bạn" style="width:108px;margin:0 auto 6px;mix-blend-mode:multiply;" />
         <h2 id="checkout-heading" class="modal-heading" style="padding-right:0">Chốt đơn thành công!</h2>
         <div class="success-code">${escapeHTML(orderId)}</div>
         <p class="modal-lead">Sao chép nội dung đơn bên dưới và gửi qua Zalo/Facebook để shop xác nhận &amp; đi đơn sớm nhé!</p>

@@ -7,12 +7,12 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { buildExterior } from "./exterior3d.js?v=5";
+import { buildExterior } from "./exterior3d.js?v=6";
 import { buildCharacter3D } from "./characters3d.js?v=2";
 
 const CFG = window.SHOP_CONFIG;
 const PRODUCTS = window.PRODUCTS;
-const QUOTES = window.BURI_QUOTES || ["Ta là hiệp sĩ Buri Buri! Bóp thử một bé đi~"];
+const QUOTES = window.BURI_QUOTES || ["Ta là chủ tiệm Buri Tabadi! Bóp thử một bé đi~"];
 
 const STORAGE_KEYS = {
   cart: "buriburi_cart_v1",
@@ -285,6 +285,63 @@ function makeSignTexture(title, bg = "#FFF8EE", fg = "#241C1E", accent = "#FF6B8
   return tex;
 }
 
+// Geometric circle/square/triangle wallpaper matching IMG_5292.jpeg background
+function makeWallpaperBackdropTexture() {
+  const c = document.createElement("canvas");
+  c.width = 640;
+  c.height = 460;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  const drawShape = (type, x, y, size, rot, fill, stroke) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 5;
+    if (type === "circle") {
+      ctx.beginPath();
+      ctx.arc(0, 0, size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (type === "square") {
+      const r = 10;
+      const s = size;
+      ctx.beginPath();
+      ctx.roundRect(-s, -s, s * 2, s * 2, r);
+      ctx.fill();
+      ctx.stroke();
+    } else if (type === "tri") {
+      ctx.beginPath();
+      ctx.moveTo(0, -size * 1.15);
+      ctx.lineTo(size * 1.1, size * 0.9);
+      ctx.lineTo(-size * 1.1, size * 0.9);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  // Scattered evenly around the perimeter so the 3D owner pig stands cleanly in front
+  drawShape("circle", 95, 92, 54, 0, "#1C9B53", "#115C31");
+  drawShape("tri", 268, 72, 46, -0.18, "#E36267", "#7A282B");
+  drawShape("square", 456, 88, 42, 0.22, "#F6E84F", "#A6961B");
+  drawShape("circle", 582, 168, 48, 0, "#1C9B53", "#115C31");
+  drawShape("square", 64, 265, 44, -0.25, "#F6E84F", "#A6961B");
+  drawShape("tri", 554, 342, 48, 0.3, "#E36267", "#7A282B");
+  drawShape("circle", 125, 408, 46, 0, "#1C9B53", "#115C31");
+  drawShape("square", 424, 396, 40, -0.18, "#F6E84F", "#A6961B");
+  drawShape("tri", 184, 215, 30, 0.38, "#E36267", "#7A282B");
+  drawShape("circle", 472, 232, 32, 0, "#1C9B53", "#115C31");
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function makePriceTagTexture(label) {
   const c = document.createElement("canvas");
   c.width = 160;
@@ -517,7 +574,7 @@ room.add(rug);
 const mainSign = new THREE.Mesh(
   new THREE.BoxGeometry(4.4, 0.95, 0.14),
   new THREE.MeshStandardMaterial({
-    map: makeSignTexture("BURI BURI TABA", "#FFF8EE", "#241C1E", "#FF6B8B", 720, 160),
+    map: makeSignTexture("BURI TABADI", "#FFF8EE", "#241C1E", "#FF6B8B", 720, 160),
     roughness: 0.5
   })
 );
@@ -525,23 +582,22 @@ mainSign.position.set(0, 4.02, -4.33);
 mainSign.castShadow = true;
 room.add(mainSign);
 
-// Hero framed poster on back wall
-const heroTex = textureLoader.load("assets/img/hero_buriburi_taba.jpg");
-heroTex.colorSpace = THREE.SRGBColorSpace;
+// Iconic geometric circle/square/triangle wallpaper behind 3D owner pig (avoids duplicate face overlap!)
+const wallBackdropTex = makeWallpaperBackdropTexture();
 const posterFrame = new THREE.Group();
-const frameBack = new THREE.Mesh(new THREE.BoxGeometry(2.22, 1.68, 0.1), matOak);
+const frameBack = new THREE.Mesh(new THREE.BoxGeometry(2.58, 1.88, 0.1), matOak);
 const posterArt = new THREE.Mesh(
-  new THREE.PlaneGeometry(2.02, 1.48),
-  new THREE.MeshStandardMaterial({ map: heroTex, roughness: 0.55 })
+  new THREE.PlaneGeometry(2.38, 1.68),
+  new THREE.MeshStandardMaterial({ map: wallBackdropTex, roughness: 0.65 })
 );
 posterArt.position.z = 0.056;
 posterFrame.add(frameBack, posterArt);
-posterFrame.position.set(0, 2.66, -4.38);
+posterFrame.position.set(0, 2.52, -4.38);
 addShadows(posterFrame);
 room.add(posterFrame);
 
-// Mini framed mascot poster on right wall
-const mascotTex = textureLoader.load("assets/img/mascot_buriburi.jpg");
+// Mini framed owner poster on right wall (exact IMG_5292.jpeg!)
+const mascotTex = textureLoader.load("assets/img/owner_buriburi.jpg");
 mascotTex.colorSpace = THREE.SRGBColorSpace;
 const rightPoster = new THREE.Group();
 const rpFrame = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 0.1), matOak);
@@ -575,19 +631,20 @@ for (let i = 0; i <= 16; i++) {
 const wireGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fairyPts), 32, 0.015, 6, false);
 room.add(new THREE.Mesh(wireGeo, matInk));
 
-// Hanging pastel pennant bunting
+// Hanging pastel pennant bunting (clear of central framed wallpaper & BURI TABADI sign)
 const pennantColors = [0xFF8FA8, 0xFFD23F, 0x9BE0CC, 0xFFF8EE];
 for (let i = 0; i < 11; i++) {
   const t = (i + 0.5) / 11;
   const x = -5.0 + t * 10.0;
-  const y = 3.55 - Math.sin(t * Math.PI) * 0.25;
+  if (Math.abs(x) < 1.55) continue;
+  const y = 3.6 - Math.sin(t * Math.PI) * 0.2;
   const tri = new THREE.Mesh(
-    new THREE.ConeGeometry(0.22, 0.38, 3),
+    new THREE.ConeGeometry(0.22, 0.36, 3),
     new THREE.MeshStandardMaterial({ color: pennantColors[i % pennantColors.length], roughness: 0.78 })
   );
   tri.rotation.x = Math.PI;
   tri.scale.set(1, 1, 0.16);
-  tri.position.set(x, y - 0.2, -4.28);
+  tri.position.set(x, y - 0.18, -4.28);
   room.add(tri);
 }
 
@@ -778,107 +835,133 @@ function registerSquishy(group, opts) {
   return entry;
 }
 
-/* -------------------- Build 3D Heo Buri Buri Mascot -------------------- */
-const mascotGroup = new THREE.Group();
+/* -------------------- Build 3D Owner Pig (Buri Tabadi — IMG_5292.jpeg) -------------------- */
+// Keep soft pink materials for shelf taba toys
 const pigPink = velvetMat(0xFBB4C4, 0xFFEBF0, 0.78);
 const pigSnoutMat = velvetMat(0xF690A9, 0xFFE0E8, 0.82);
 const pigCheekMat = jellyMat(0xFF7FA0, 0.2);
 
-// Body & head merged into chunky lovable samurai pig silhouette
-const mBody = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), pigPink);
-mBody.scale.set(1.06, 0.98, 0.96);
-mBody.position.y = 0.46;
+// Authentic owner pig materials matching IMG_5292.jpeg
+const ownerPink = velvetMat(0xE4A6A0, 0xF7CFCB, 0.8);
+const ownerNostrilMat = new THREE.MeshStandardMaterial({ color: 0x6A3112, roughness: 0.7 });
+const ownerPantsMat = new THREE.MeshStandardMaterial({ color: 0x6F669E, roughness: 0.82 });
+const ownerRedMat = new THREE.MeshStandardMaterial({ color: 0xC93D41, roughness: 0.45 });
+const ownerGoldMat = new THREE.MeshStandardMaterial({ color: 0xEED055, roughness: 0.35, metalness: 0.25 });
 
-const mHead = new THREE.Mesh(new THREE.SphereGeometry(0.41, 24, 20), pigPink);
-mHead.scale.set(1.12, 0.95, 0.98);
-mHead.position.y = 0.95;
+const mascotGroup = new THREE.Group();
 
-// Indigo samurai hakama belt + pleated lower skirt + bow
-const hakama = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.34, 20), matIndigo);
-hakama.position.y = 0.33;
-const belt = new THREE.Mesh(new THREE.TorusGeometry(0.415, 0.052, 10, 28), matIndigo);
-belt.rotation.x = Math.PI / 2;
-belt.position.y = 0.47;
-const bowL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), matIndigo);
-bowL.scale.set(1.3, 0.65, 0.55);
-bowL.position.set(-0.08, 0.47, 0.44);
-bowL.rotation.z = 0.3;
-const bowR = bowL.clone();
-bowR.position.x = 0.08;
-bowR.rotation.z = -0.3;
-const knot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), matGold);
-knot.position.set(0, 0.47, 0.455);
+// Chubby salmon-pink torso
+const mBody = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.39, 0.48, 22), ownerPink);
+mBody.position.y = 0.47;
 
-// Snout & nostrils
-const snout = new THREE.Mesh(new THREE.SphereGeometry(0.16, 18, 14), pigSnoutMat);
-snout.scale.set(1.22, 0.85, 0.68);
-snout.position.set(0, 0.88, 0.39);
-const nosL = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), matInk);
-nosL.scale.set(0.75, 1.15, 0.5);
-nosL.position.set(-0.055, 0.885, 0.49);
+// Two tiny cute chest dots (exact parody detail from IMG_5292.jpeg)
+[-0.14, 0.14].forEach((cx) => {
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.017, 8, 8), matInk);
+  dot.position.set(cx, 0.56, 0.34);
+  mascotGroup.add(dot);
+});
+
+// Purple-violet samurai pants (IMG_5292.jpeg!)
+const hakama = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.42, 0.28, 22), ownerPantsMat);
+hakama.position.y = 0.24;
+
+// Toy katana sword tucked diagonally into right waist (clear below chest dots & snout!)
+const swordGroup = new THREE.Group();
+const sHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.32, 12), ownerRedMat);
+sHandle.position.y = 0.18;
+const sPommel = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.09, 12), ownerGoldMat);
+sPommel.position.y = 0.34;
+const sGuard = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.032, 16), ownerGoldMat);
+sGuard.position.y = 0.02;
+const sSheath = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.28, 12), ownerRedMat);
+sSheath.position.y = -0.14;
+swordGroup.add(sHandle, sPommel, sGuard, sSheath);
+swordGroup.position.set(0.35, 0.24, 0.34);
+swordGroup.rotation.z = 0.68;
+swordGroup.rotation.x = 0.14;
+swordGroup.scale.setScalar(0.78);
+
+// Big cheeky head
+const mHead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 20), ownerPink);
+mHead.scale.set(1.18, 0.94, 0.96);
+mHead.position.y = 0.94;
+
+// Pointy upright triangular pig ears!
+const earGeo = new THREE.ConeGeometry(0.15, 0.34, 4);
+const earL = new THREE.Mesh(earGeo, ownerPink);
+earL.position.set(-0.34, 1.32, 0.02);
+earL.rotation.set(0.08, 0.35, 0.38);
+const earR = new THREE.Mesh(earGeo, ownerPink);
+earR.position.set(0.34, 1.32, 0.02);
+earR.rotation.set(0.08, -0.35, -0.38);
+
+// Huge plump wide peanut-shaped snout with double chestnut-brown nostrils!
+const snoutL = new THREE.Mesh(new THREE.SphereGeometry(0.19, 18, 14), ownerPink);
+snoutL.scale.set(1.06, 0.86, 0.72);
+snoutL.position.set(-0.14, 0.85, 0.36);
+const snoutR = snoutL.clone();
+snoutR.position.x = 0.14;
+const snoutBridge = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), ownerPink);
+snoutBridge.scale.set(1.2, 0.75, 0.68);
+snoutBridge.position.set(0, 0.86, 0.35);
+
+const chin = new THREE.Mesh(new THREE.SphereGeometry(0.125, 14, 12), ownerPink);
+chin.scale.set(1.1, 0.68, 0.6);
+chin.position.set(0, 0.72, 0.35);
+
+const nosL = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 12), ownerNostrilMat);
+nosL.scale.set(0.95, 1.0, 0.4);
+nosL.position.set(-0.16, 0.855, 0.485);
 const nosR = nosL.clone();
-nosR.position.x = 0.055;
+nosR.position.x = 0.16;
 
-// Glossy rosy blush cheeks
-const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 12), pigCheekMat);
-cheekL.scale.set(1.15, 0.78, 0.35);
-cheekL.position.set(-0.27, 0.86, 0.33);
-const cheekR = cheekL.clone();
-cheekR.position.x = 0.27;
-
-// Blinking glossy eyes + catchlights
+// Asymmetric eyes (tiny left dot + big round right eye — hilarious IMG_5292 signature!)
 const eyeGroupL = new THREE.Group();
-const eyeBallL = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 12), matInk);
-const eyeGlintL = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }));
-eyeGlintL.position.set(0.02, 0.022, 0.048);
-eyeGroupL.add(eyeBallL, eyeGlintL);
-eyeGroupL.position.set(-0.18, 1.01, 0.365);
-const eyeGroupR = eyeGroupL.clone();
-eyeGroupR.position.x = 0.18;
+const eyeBallL = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 12), matInk);
+eyeGroupL.add(eyeBallL);
+eyeGroupL.position.set(-0.22, 1.04, 0.375);
 
-// Cute floppy pig ears
-const earL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), pigPink);
-earL.scale.set(0.75, 1.15, 0.42);
-earL.position.set(-0.37, 1.24, 0.08);
-earL.rotation.set(0.25, 0.15, 0.75);
-const earR = earL.clone();
-earR.position.x = 0.37;
-earR.rotation.z = -0.75;
+const eyeGroupR = new THREE.Group();
+const eyeBallR = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), matInk);
+eyeGroupR.add(eyeBallR);
+eyeGroupR.position.set(0.22, 1.035, 0.375);
 
-// Legs / hooves
-const hoofMat = new THREE.MeshStandardMaterial({ color: 0x6B4B4A, roughness: 0.7 });
-const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.085, 0.2, 12), hoofMat);
-legL.position.set(-0.17, 0.1, 0.02);
+// Thick fierce slanted black samurai eyebrows (cleanly separated above eyes!)
+const browL = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.062, 0.06), matInk);
+browL.position.set(-0.22, 1.18, 0.39);
+browL.rotation.z = -0.32;
+const browR = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.062, 0.06), matInk);
+browR.position.set(0.22, 1.18, 0.39);
+browR.rotation.z = 0.32;
+
+// Short stubby hooves / legs
+const hoofMat = new THREE.MeshStandardMaterial({ color: 0xF5D2CC, roughness: 0.75 });
+const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.16, 12), hoofMat);
+legL.position.set(-0.17, 0.08, 0.02);
 const legR = legL.clone();
 legR.position.x = 0.17;
 
-// Left arm relaxed, Right arm waving holding a tiny pink cat paw!
-const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.22, 6, 10), pigPink);
-armL.position.set(-0.46, 0.56, 0.06);
-armL.rotation.z = 0.55;
+// Arms confidently resting akimbo near hips (right arm rocks gently via waveArmPivot!)
+const armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.24, 6, 10), ownerPink);
+armL.position.set(-0.42, 0.48, 0.04);
+armL.rotation.z = -0.52;
 
 const waveArmPivot = new THREE.Group();
-waveArmPivot.position.set(0.38, 0.65, 0.08);
-const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.24, 6, 10), pigPink);
-armR.position.set(0.14, 0.14, 0.06);
-armR.rotation.z = -0.82;
-const miniPaw = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), jellyMat(0xFFA0B8));
-miniPaw.scale.set(1.0, 1.0, 0.42);
-miniPaw.position.set(0.28, 0.29, 0.12);
-const miniPad = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), jellyMat(0xFF6B8B));
-miniPad.scale.set(1, 0.85, 0.5);
-miniPad.position.set(0.28, 0.27, 0.165);
-waveArmPivot.add(armR, miniPaw, miniPad);
+waveArmPivot.position.set(0.36, 0.58, 0.04);
+const armR = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.24, 6, 10), ownerPink);
+armR.position.set(0.12, -0.09, 0.02);
+armR.rotation.z = 0.58;
+waveArmPivot.add(armR);
 
-// Curly pig tail in back
-const tail = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.028, 8, 16, Math.PI * 1.7), pigSnoutMat);
-tail.position.set(0, 0.38, -0.44);
+// Curly tail in back
+const tail = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.028, 8, 16, Math.PI * 1.7), ownerPink);
+tail.position.set(0, 0.36, -0.4);
 tail.rotation.y = Math.PI / 2;
 
 mascotGroup.add(
-  mBody, mHead, hakama, belt, bowL, bowR, knot,
-  snout, nosL, nosR, cheekL, cheekR,
-  eyeGroupL, eyeGroupR, earL, earR,
+  mBody, hakama, swordGroup, mHead, earL, earR,
+  snoutL, snoutR, snoutBridge, chin, nosL, nosR,
+  eyeGroupL, eyeGroupR, browL, browR,
   legL, legR, armL, waveArmPivot, tail
 );
 mascotGroup.position.set(0, 1.13, -3.13);
@@ -887,9 +970,9 @@ room.add(mascotGroup);
 
 const mascotEntry = registerSquishy(mascotGroup, {
   isMascot: true,
-  hitRadius: 0.72,
-  hitOffsetY: 0.7,
-  label: "Heo Buri Buri (Bấm để trò chuyện!)"
+  hitRadius: 0.74,
+  hitOffsetY: 0.72,
+  label: "Chủ tiệm Buri Tabadi (Bấm để trò chuyện!)"
 });
 
 /* -------------------- Sculpt All 11 Taba Squishy 3D Models -------------------- */
@@ -1292,7 +1375,7 @@ scene.add(dustPoints);
 const ZONES = {
   overview: { pos: new THREE.Vector3(0.3, 3.8, 9.6), target: new THREE.Vector3(0, 1.45, -1.0) },
   exterior: { pos: new THREE.Vector3(1.2, 10.2, 26.8), target: new THREE.Vector3(0.2, 1.25, -1.5) },
-  mascot:   { pos: new THREE.Vector3(0.0, 2.38, 0.65), target: new THREE.Vector3(0, 1.88, -3.15) },
+  mascot:   { pos: new THREE.Vector3(0.0, 2.65, 2.35), target: new THREE.Vector3(0.0, 2.15, -3.15) },
   pets:     { pos: new THREE.Vector3(-1.35, 2.38, 2.35), target: new THREE.Vector3(-3.65, 1.52, -2.55) },
   food:     { pos: new THREE.Vector3(1.35, 2.38, 2.35), target: new THREE.Vector3(3.65, 1.52, -2.55) },
   combo:    { pos: new THREE.Vector3(0.55, 2.75, 4.45), target: new THREE.Vector3(0, 0.88, 1.25) }
@@ -1384,7 +1467,7 @@ function spawnPlayerAvatar(user) {
   hitMeshes = interactiveItems.filter((it) => it.hitMesh).map((it) => it.hitMesh);
 
   playerAvatar.triggerHop();
-  showBubble(`Xin chào ${user.nickname}! Cùng ${playerAvatar.character.name} dạo quán Buri Buri nhé~`);
+  showBubble(`Xin chào ${user.nickname}! Cùng ${playerAvatar.character.name} dạo quán Buri Tabadi nhé~`);
   playSquishPop(1.18);
 }
 
@@ -1772,7 +1855,7 @@ document.querySelectorAll(".zone-btn").forEach((btn) => {
     glideTo(z.pos, z.target, 0.85);
     if (btn.dataset.zone === "mascot") {
       mascotEntry.squishTime = 0;
-      showBubble("Chào mừng bạn ghé quầy Heo Buri Buri!");
+      showBubble("Chào mừng bạn ghé quầy chủ tiệm Buri Tabadi!");
     }
   });
 });
@@ -1953,7 +2036,7 @@ function animate() {
   exterior.update(elapsed, dt);
 
   // Mascot breathing, arm wave & blinking
-  waveArmPivot.rotation.z = Math.sin(elapsed * 3.1) * 0.16;
+  waveArmPivot.rotation.z = Math.sin(elapsed * 2.5) * 0.08;
   blinkTimer -= dt;
   if (blinkTimer <= 0) {
     isBlinking = !isBlinking;

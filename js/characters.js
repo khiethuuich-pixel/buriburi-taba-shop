@@ -117,7 +117,7 @@ window.KID_CHARACTERS = [
     accent: "#FF8FA8",
     style: "aichan",
     scale: 0.97,
-    quote: "Cho mình gói hẳn Hộp Quà Combo 4 Bé Buri Buri nha!"
+    quote: "Cho mình gói hẳn Hộp Quà Combo 4 Bé Buri Tabadi nha!"
   },
 
   /* -------------------- LỚP MARUKO (9 bé) -------------------- */
@@ -135,7 +135,7 @@ window.KID_CHARACTERS = [
     accent: "#DF464C",
     style: "maruko",
     scale: 0.95,
-    quote: "Ước gì cả lớp được phát miễn phí taba Buri Buri nhỉ~"
+    quote: "Ước gì cả lớp được phát miễn phí taba Buri Tabadi nhỉ~"
   },
   {
     id: "tamachan",
@@ -231,7 +231,7 @@ window.KID_CHARACTERS = [
     accent: "#FF5C9E",
     style: "migiwa",
     scale: 0.98,
-    quote: "Không biết Hanawa-kun có thích bé Heo Buri Buri này không?"
+    quote: "Không biết Hanawa-kun có thích bé Heo Buri Tabadi này không?"
   },
   {
     id: "noguchi",

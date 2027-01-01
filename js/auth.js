@@ -203,7 +203,7 @@
       body.innerHTML = `
         <div class="auth-header">
           <h2>Đăng ký &amp; Tạo nhân vật nhí</h2>
-          <p>Chọn 1 bé trong <strong>Cu Shin</strong> hoặc <strong>Maruko</strong> để hóa thân dạo quán Buri Buri Taba!</p>
+          <p>Chọn 1 bé trong <strong>Cu Shin</strong> hoặc <strong>Maruko</strong> để hóa thân dạo quán Buri Tabadi!</p>
         </div>
         <div class="auth-mode-tabs">
           <button type="button" class="mode-tab is-active" data-mode="register">Đăng ký &amp; Tạo nhân vật</button>

@@ -10,8 +10,8 @@
  */
 
 window.SHOP_CONFIG = {
-  shopName: "Buri Buri Taba",
-  tagline: "Tiệm bán lẻ taba squishy chuẩn hệ Heo Buri",
+  shopName: "Buri Tabadi",
+  tagline: "Tiệm bán lẻ taba squishy của chủ tiệm Buri Tabadi",
   phone: "0900 123 456",        // <- Sửa thành SĐT thật của bạn
   zalo: "0900123456",           // <- Sửa thành số Zalo nhận đơn
   facebook: "https://facebook.com/", // <- Dán link Fanpage của bạn
@@ -24,13 +24,14 @@ window.SHOP_CONFIG = {
     bankId: "MB",
     bankName: "MB Bank (Demo - hãy thay STK thật)",
     accountNumber: "0900123456",
-    accountName: "TIEM BURI BURI TABA"
+    accountName: "TIEM BURI TABADI"
   },
   // Mã giảm giá có thể dùng thử ngay trong giỏ hàng
   promoCodes: {
-    BURIBURI10: { type: "percent", value: 10, maxDiscount: 30000, minOrder: 80000, label: "Giảm 10% (tối đa 30K)" },
-    CUSHIN20:   { type: "fixed",   value: 20000, minOrder: 150000, label: "Giảm 20.000đ cho đơn từ 150K" },
-    FREESHIP:   { type: "freeship", value: 0, minOrder: 0, label: "Miễn phí vận chuyển" }
+    BURIBURI10:   { type: "percent", value: 10, maxDiscount: 30000, minOrder: 80000, label: "Giảm 10% (tối đa 30K)" },
+    BURITABADI10: { type: "percent", value: 10, maxDiscount: 30000, minOrder: 80000, label: "Giảm 10% (tối đa 30K)" },
+    CUSHIN20:     { type: "fixed",   value: 20000, minOrder: 150000, label: "Giảm 20.000đ cho đơn từ 150K" },
+    FREESHIP:     { type: "freeship", value: 0, minOrder: 0, label: "Miễn phí vận chuyển" }
   }
 };
 
@@ -43,18 +44,18 @@ window.CATEGORIES = [
 ];
 
 window.BURI_QUOTES = [
-  "Ta là hiệp sĩ Buri Buri! Bóp thử một bé đi~",
-  "Công cứu thế giới hôm nay: 1 bé taba phô mai nhé!",
-  "Mềm hơn cả cái bụng tròn của ta luôn đó!",
-  "Chốt đơn lẹ kẻo ta ăn vụng hết bánh mì bơ!",
-  "Ủa sao ai ghé tiệm cũng bóp má ta hoài vậy?",
-  "Mỗi đơn đều được tặng sticker Buri Buri siêu ngầu!"
+  "Ta là chủ tiệm Buri Tabadi! Bóp thử một bé đi~",
+  "Công bảo vệ tiệm hôm nay: 1 bé taba phô mai nhé!",
+  "Mềm hơn cả cái bụng của chủ tiệm ta luôn đó!",
+  "Chốt đơn lẹ kẻo ta rút kiếm gỗ đòi tiền công!",
+  "Ủa sao ai ghé tiệm cũng nhìn đôi mắt bất đối xứng của ta vậy?",
+  "Mỗi đơn đều được tặng sticker chủ tiệm Buri Tabadi siêu ngầu!"
 ];
 
 window.PRODUCTS = [
   {
     id: "heo-buri-vip",
-    name: "Heo Buri Buri Hiệp Sĩ (Bản Đặc Biệt)",
+    name: "Heo Buri Tabadi Hiệp Sĩ (Bản Đặc Biệt)",
     category: "animal",
     price: 79000,
     originalPrice: 95000,
@@ -63,7 +64,7 @@ window.PRODUCTS = [
     image: "assets/img/taba_heo_buri_vip.jpg",
     texture: "Thân thạch bóng · Mũi nhung mịn",
     shortDesc: "Mẫu độc quyền của tiệm, kèm đai xanh chàm tháo rời siêu cưng.",
-    fullDesc: "Bé Heo Buri Buri phiên bản đặc biệt mang hai má hồng thạch căng mọng, chiếc mũi phủ nhung mịn sờ cực thích và chiếc đai vải xanh chàm kiểu hiệp sĩ có thể tháo rời. Độ nảy chậm êm tay, bóp xả stress sau giờ học/làm cực đỉnh.",
+    fullDesc: "Bé Heo Buri Tabadi phiên bản đặc biệt mang hai má hồng thạch căng mọng, chiếc mũi phủ nhung mịn sờ cực thích và chiếc đai vải xanh chàm kiểu hiệp sĩ có thể tháo rời. Độ nảy chậm êm tay, bóp xả stress sau giờ học/làm cực đỉnh.",
     size: "7.5 × 6.5 cm",
     weight: "110g",
     softness: 5,
@@ -101,7 +102,7 @@ window.PRODUCTS = [
     image: "assets/img/taba_heo_hong.jpg",
     texture: "Silicone dẻo · Tai nhung mềm",
     shortDesc: "Dáng nằm úp bụng mũm mĩm, đuôi xoăn nhỏ xinh đáng yêu.",
-    fullDesc: "Chú heo hồng nằm ườn lười biếng đúng tinh thần Buri Buri. Thân silicone hồng sữa pha chút bóng nhẹ, hai tai cụp và chiếc mũi phủ nhung êm ru. Để bàn học làm đồ decor hay bỏ túi mang đi học đều xinh hết nấc.",
+    fullDesc: "Chú heo hồng nằm ườn lười biếng đúng tinh thần Buri Tabadi. Thân silicone hồng sữa pha chút bóng nhẹ, hai tai cụp và chiếc mũi phủ nhung êm ru. Để bàn học làm đồ decor hay bỏ túi mang đi học đều xinh hết nấc.",
     size: "8 × 5 cm",
     weight: "85g",
     softness: 4,
@@ -234,7 +235,7 @@ window.PRODUCTS = [
     image: "assets/img/taba_tho_mochi.jpg",
     texture: "Phủ phấn mịn · Êm như kẹo dẻo",
     shortDesc: "Bé thỏ trắng bầu bĩnh, tai trong hồng phấn nhìn cực dịu.",
-    fullDesc: "Nếu bạn mê cảm giác bóp một viên bánh bao hay kẹo dẻo daifuku Nhật Bản thì bé thỏ trắng này sinh ra dành cho bạn. Mềm mịn, nhẹ tay và rất dễ thương khi đặt cạnh bé Heo Buri Buri.",
+    fullDesc: "Nếu bạn mê cảm giác bóp một viên bánh bao hay kẹo dẻo daifuku Nhật Bản thì bé thỏ trắng này sinh ra dành cho bạn. Mềm mịn, nhẹ tay và rất dễ thương khi đặt cạnh bé Heo Buri Tabadi.",
     size: "6.5 × 5.5 cm",
     weight: "82g",
     softness: 5,
@@ -244,7 +245,7 @@ window.PRODUCTS = [
   },
   {
     id: "combo-4-buri",
-    name: "Hộp Quà Combo 4 Bé Buri Buri",
+    name: "Hộp Quà Combo 4 Bé Buri Tabadi",
     category: "combo",
     price: 189000,
     originalPrice: 238000,
@@ -253,8 +254,8 @@ window.PRODUCTS = [
     isWide: true,
     image: "assets/img/taba_combo_buri.jpg",
     texture: "Trọn bộ hộp giấy + nơ vàng",
-    shortDesc: "Gồm 4 bé taba hot nhất tiệm trong túi zip riêng, lót giấy nến hồng & tặng kèm 3 sticker Heo Buri Buri.",
-    fullDesc: "Hộp quà bán lẻ sẵn sàng đem tặng sinh nhật hoặc tự thưởng cho bản thân sau tuần dài mệt mỏi! Bên trong hộp craft cứng cáp thắt ruy băng vàng gồm 4 bé bán chạy nhất: Heo Hồng Béo, Chân Mèo Đào Thạch, Phô Mai Thụy Sĩ và Bánh Mì Nướng Bơ Tan. Đóng sẵn túi zip dày + tặng kèm 3 sticker Buri Buri độc quyền.",
+    shortDesc: "Gồm 4 bé taba hot nhất tiệm trong túi zip riêng, lót giấy nến hồng & tặng kèm 3 sticker Heo Buri Tabadi.",
+    fullDesc: "Hộp quà bán lẻ sẵn sàng đem tặng sinh nhật hoặc tự thưởng cho bản thân sau tuần dài mệt mỏi! Bên trong hộp craft cứng cáp thắt ruy băng vàng gồm 4 bé bán chạy nhất: Heo Hồng Béo, Chân Mèo Đào Thạch, Phô Mai Thụy Sĩ và Bánh Mì Nướng Bơ Tan. Đóng sẵn túi zip dày + tặng kèm 3 sticker Buri Tabadi độc quyền.",
     includes: [
       "1× Heo Hồng Béo (49.000đ)",
       "1× Chân Mèo Đào Thạch (55.000đ)",
@@ -275,7 +276,7 @@ window.REVIEWS = [
   {
     author: "Minh Anh",
     location: "TP.HCM",
-    product: "Heo Buri Buri Hiệp Sĩ",
+    product: "Heo Buri Tabadi Hiệp Sĩ",
     rating: 5,
     text: "Trời ơi bé heo có cái đai xanh chàm dễ thương xỉu luôn! Má thạch bóp mềm tay, shop còn tặng kèm sticker heo siêu lầy."
   },
@@ -321,6 +322,6 @@ window.FAQS = [
   },
   {
     q: "Shop có nhận gói quà sinh nhật kèm thiệp viết tay không?",
-    a: "Có luôn! Khi đặt hàng bạn chỉ cần chọn Hộp Quà Combo hoặc ghi lời chúc ở mục Ghi chú giao hàng, shop sẽ viết thiệp tay dễ thương miễn phí kèm sticker Heo Buri Buri."
+    a: "Có luôn! Khi đặt hàng bạn chỉ cần chọn Hộp Quà Combo hoặc ghi lời chúc ở mục Ghi chú giao hàng, shop sẽ viết thiệp tay dễ thương miễn phí kèm sticker Heo Buri Tabadi."
   }
 ];

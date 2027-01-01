@@ -172,8 +172,8 @@ function makeCafeSignTexture() {
   ctx.textBaseline = "middle";
   ctx.fillText("Cafe & Taba", 320, 52);
   ctx.fillStyle = "#FFD23F";
-  ctx.font = '800 44px "Baloo 2", system-ui, sans-serif';
-  ctx.fillText("BURI BURI TABA", 320, 139);
+  ctx.font = '800 48px "Baloo 2", system-ui, sans-serif';
+  ctx.fillText("BURI TABADI", 320, 139);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
